@@ -1,0 +1,74 @@
+% Test 2 of 4 for Texifier's built-in typesetter: which package stops it?
+% These are the packages that kaobook loads, in the same order, one per line.
+% The first line with an error names the package to look at. Comment it out and
+% typeset again to find the next one.
+\documentclass[a4paper, fontsize=10pt, parskip=half]{scrbook}
+\usepackage{kvoptions}
+\usepackage{etoolbox}
+\usepackage{calc}
+\usepackage[dvipsnames, table]{xcolor}
+\usepackage{iftex}
+\usepackage{xifthen}
+\usepackage{options}
+\usepackage{xparse}
+\usepackage{xpatch}
+\usepackage{xstring}
+\usepackage{afterpage}
+\usepackage{imakeidx}
+\usepackage{varioref}
+\usepackage[paperwidth=210mm, paperheight=297mm]{geometry}
+\usepackage{scrlayer-scrpage}
+\usepackage{ragged2e}
+\usepackage{setspace}
+\usepackage{hyphenat}
+\usepackage{needspace}
+\usepackage{xspace}
+\usepackage[section]{placeins}
+\usepackage{marginnote}
+\usepackage{sidenotes}
+\usepackage[bottom, symbol*, hang, flushmargin, stable]{footmisc}
+\usepackage{footnotebackref}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{tikzpagenodes}
+\usepackage[hypcap=true]{caption}
+\usepackage{floatrow}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{rotating}
+\usepackage{listings}
+\usepackage{etoc}
+\usepackage[T1]{fontenc}
+\usepackage{amssymb}
+\usepackage[scaled=.97, helvratio=.93, p, theoremfont]{newpxtext}
+\usepackage[vvarbb, smallerops, bigdelims]{newpxmath}
+\usepackage[scaled=.85]{beramono}
+\usepackage[scr=rsfso, cal=boondoxo]{mathalfa}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\usepackage[inline]{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{pdfpages}
+\usepackage{subfiles}
+\usepackage{todonotes}
+\usepackage[linesnumbered, ruled, vlined]{algorithm2e}
+\usepackage{ccicons}
+\usepackage[toc, numberedsection=nameref]{glossaries}
+\usepackage[intoc]{nomencl}
+% From kaobiblio, kaotheorems and kaorefs
+\usepackage[english]{babel}
+\usepackage{iflang}
+\usepackage[backend=bibtex, style=numeric-comp, backref=true]{biblatex}
+\usepackage{amsmath}
+\let\openbox\relax
+\usepackage{amsthm}
+\usepackage{thmtools}
+\usepackage[capitalise, nameinlink, noabbrev]{cleveref}
+\usepackage{scrhack}
+\begin{document}
+All the packages were loaded.
+
+A margin note should be next to this line.\marginnote{Margin note}
+\begin{tcolorbox}A coloured box.\end{tcolorbox}
+\end{document}

@@ -1,0 +1,75 @@
+# Changes in this fork
+
+This is a modified version of the kaobook class by Federico Marotta. The 
+original is at <https://github.com/fmarotta/kaobook>; the `master` 
+branch of this repository is an unchanged copy of it. This version is 
+distributed under the same licence (LPPL 1.3 or later, see 
+[MANIFEST.md](MANIFEST.md)). The author of the original does not support 
+it, so please report problems here.
+
+Based on upstream commit `f8e2410` (20 December 2026).
+
+## What changed and why
+
+### Speed
+
+| Change | File | Reason |
+|---|---|---|
+| Stored preamble with `\endofdump` | `latexmkrc`, `kao.sty` | Half of each pdfLaTeX run went into loading the same packages. pdfLaTeX only. |
+| cleveref's language definitions are queued once | `kaorefs.sty` | LaTeX's hook code goes through them token by token: over a second per LuaLaTeX run with polyglossia. |
+| `\DeclareCiteCommand` runs once and not at every `\sidecite` | `kaobiblio.sty` | It takes around 20 ms, several times more than the citation itself. |
+| `\RedeclareSectionCommand` runs once per pair of values | `kaobook.cls` | It takes around 20 ms, and every chapter style calls it. |
+| morewrites is loaded only near the limit of 16 output files | `kao.sty` | It handles every write itself (around 5% of a run) and cannot be stored in a format. |
+
+### Fixes
+
+| Problem | File |
+|---|---|
+| TeX Live 2026: `Command \c@lemma already defined` for theorems that share a counter (thmtools 0.76 with the new `\newcounteralias`) | `kaotheorems.sty` |
+| TeX Live 2026: LuaLaTeX stops with `TeX capacity exceeded` (varioref 1.6i loaded before polyglossia) | `kao.sty` |
+| XeLaTeX cannot find the Libertinus fonts unless they are installed as system fonts: they are now loaded by file name | `kao.sty` |
+| Liberation Mono is not in TeX Live: Libertinus Mono is used where it is missing | `kao.sty` |
+| `\sidesupercite` and `\sidetextcite` with an empty postnote called commands that do not exist; `\sideparencite*` without a postnote printed the previous citation again | `kaobiblio.sty` |
+
+### Texifier
+
+The `texifier` class option leaves out what the [documentation of 
+Texifier](https://www.texifier.com/docs/tutorials/tex/typesetters/texpadtex/package-coverage) 
+says its built-in typesetter does not support: microtype, biber and 
+xindy, and also morewrites. It has been tested with pdfLaTeX and XeLaTeX, 
+**not yet in Texifier**. `examples/texifier` has the test files.
+
+## Measurements
+
+The manual in `examples/documentation` (44 to 46 pages), on a 4-core 
+cloud machine that was not doing anything else. Single runs are medians 
+of 3 or 5; repeated measurements vary by 10 to 20%.
+
+| | Upstream | This version |
+|---|---|---|
+| pdfLaTeX, one run (TeX Live 2026) | 6.2 s | 3.0 s stored, 5.9 s not stored |
+| pdfLaTeX, one run (TeX Live 2023) | 6.2 s | 3.0 s stored, 5.2 s not stored |
+| LuaLaTeX, one run (TeX Live 2023) | 13.4 s | 11.6 s |
+| LuaLaTeX, one run (TeX Live 2026) | stops with an error | 10.5 s |
+| latexmk from scratch, pdfLaTeX (TeX Live 2026) | 19 s | 12.5 s |
+| latexmk after editing one word, pdfLaTeX (TeX Live 2026) | 6 s | 3 s |
+| 200 `\sidecite` commands, pdfLaTeX, one run (TeX Live 2023) | 13.8 s | 8.3 s |
+
+"From scratch" includes biber, makeindex, makeglossaries and making the 
+format file, with the same `latexmkrc` rules for both versions.
+
+## Is the output the same?
+
+Every page was drawn at 100 dpi and compared pixel by pixel with 
+upstream, together with the extracted text and the number of links. No 
+page differs:
+
+* TeX Live 2023, pdfLaTeX: the manual and the minimal book, one-sided 
+  and two-sided, the minimal report and the machine learning project
+* TeX Live 2023, LuaLaTeX: the manual (`fontmethod=modern`) and the 
+  machine learning project
+* TeX Live 2026, pdfLaTeX, with the stored preamble: the manual, the 
+  minimal book, the minimal report and the machine learning project
+
+XeLaTeX with `fontmethod=modern` and LuaLaTeX on TeX Live 2026 have 
+nothing to compare with, because upstream does not finish there.

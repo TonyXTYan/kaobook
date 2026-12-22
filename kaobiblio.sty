@@ -1,4 +1,8 @@
-\ProvidesPackage{kaobiblio}
+% This is a modified version of kaobiblio.sty from the kaobook class by Federico
+% Marotta. The changes are listed in FORK.md. The original is at
+% https://github.com/fmarotta/kaobook
+%
+\ProvidesPackage{kaobiblio}[2026/12/22 v0.9.8 kaobiblio (modified, see FORK.md)]
 
 %----------------------------------------------------------------------------------------
 %	PACKAGE OPTIONS AND DEPENDENCIES
@@ -43,6 +47,13 @@
 	autopunct=true,
 	autocite=plain,
 }{biblatex}
+
+% With the texifier class option, use BibTeX instead of biber
+\@ifundefined{ifkao@texifier}{}{%
+	\csname ifkao@texifier\endcsname
+		\PassOptionsToPackage{backend=bibtex}{biblatex}%
+	\fi
+}
 
 % Pass the unknown options to biblatex, overwriting the previous settings. Avoid passing the kao-specific options.
 \DeclareDefaultOption{%

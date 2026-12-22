@@ -19,6 +19,10 @@ This work has the LPPL maintenance status `maintained'.
 
 The Current Maintainer of this work is Federico Marotta.
 
+This is a Derived Work: some of the files below have been modified, and 
+latexmkrc has been added. FORK.md lists the changes. The original is at 
+https://github.com/fmarotta/kaobook.
+
 This work consists of all files listed below.
 
 ---
@@ -30,7 +34,8 @@ kaobook/
 |-- kao.sty	    				- main definitions
 |-- kaobiblio.sty	    		- style of the bibliography
 |-- kaotheorems.sty             - colorful styling of theorems
-`-- kaorefs.sty                 - commands for referencing
+|-- kaorefs.sty                 - commands for referencing
+`-- latexmkrc                   - settings for latexmk
 ```
 
 ---
@@ -55,6 +60,11 @@ kaobook/
     |	`-- main.tex
     |-- minimal_report/
     |	`-- main.tex
+	|-- texifier/
+    |	|-- 1-engine.tex
+    |	|-- 2-packages.tex
+    |	|-- 3-small.tex
+    |	`-- small.bib
 	|-- documentation/
     |	|-- main.tex
     |	|-- main.bib

@@ -1,0 +1,40 @@
+% Test 1 of 4 for Texifier's built-in typesetter: what can the engine do?
+% It loads no packages. The table on the page says which engine is running and
+% whether it has the features that current LaTeX packages depend on.
+\documentclass{article}
+\setlength{\parindent}{0pt}
+\makeatletter
+\newcommand{\has}[2]{% name shown, command name
+	\texttt{\string#1} \dotfill
+	\@ifundefined{#2}{MISSING}{yes}\par}
+\newcommand{\val}[2]{% label, command name; prints its value
+	#1 \dotfill
+	\@ifundefined{#2}{not this engine}{\expandafter\the\csname #2\endcsname}\par}
+\newcommand{\txt}[2]{% label, command name; prints its text
+	#1 \dotfill
+	\@ifundefined{#2}{not defined}{\csname #2\endcsname}\par}
+\makeatother
+\begin{document}
+\section*{Engine}
+\txt{LaTeX format date}{fmtversion}
+\val{e-TeX version}{eTeXversion}
+\val{pdfTeX version}{pdftexversion}
+\val{XeTeX version}{XeTeXversion}
+\val{LuaTeX version}{luatexversion}
+
+\section*{Needed by LaTeX3 code (tcolorbox, fontspec, xparse...)}
+\has{\protected}{protected}
+\has{\numexpr}{numexpr}
+\has{\expanded}{expanded}
+\has{\pdfstrcmp}{pdfstrcmp}
+\has{\strcmp}{strcmp}
+\has{\NewDocumentCommand}{NewDocumentCommand}
+\has{\ExplSyntaxOn}{ExplSyntaxOn}
+\has{\AddToHook}{AddToHook}
+
+(One of the two \texttt{strcmp} lines is enough.)
+
+\section*{Used for positions on the page}
+\has{\pdfsavepos}{pdfsavepos}
+\has{\pdflastxpos}{pdflastxpos}
+\end{document}

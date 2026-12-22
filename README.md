@@ -1,5 +1,11 @@
 # kaobook
 
+> This branch is a modified version of 
+> [fmarotta/kaobook](https://github.com/fmarotta/kaobook): it compiles 
+> faster and adds an option for Texifier. [FORK.md](FORK.md) lists the 
+> changes. Please report problems with it here and not to the original 
+> project.
+
 ## Acknowledgements
 
 This class is based on the work of [Ken Arroyo
@@ -145,6 +151,42 @@ of floating elements like figures, tables, and margin notes.
 Occasionally, LaTeX can need up to four re-runs, so If the alignment of
 margin elements looks odd, or if they bleed into ther main text, try
 running pdflatex one more time.
+
+### Faster runs with latexmk
+
+Copy the [latexmkrc](latexmkrc) file next to your main `.tex` file and 
+run `latexmk -pdf main.tex`. It also runs the programs for the glossary 
+and the nomenclature.
+
+If the main file has a line with `\endofdump`, `latexmkrc` stores 
+everything above that line in a format file, so that pdfLaTeX does not 
+load all the packages again in every run. Put it after the 
+`\usepackage` commands and before `\makeindex`, `\makeglossaries` and 
+`\makenomenclature`:
+```
+\usepackage{kaorefs}
+
+\endofdump
+
+\makeindex[columns=3, title=Alphabetical Index, intoc]
+```
+The PDF is the same with and without it. XeLaTeX and LuaLaTeX cannot 
+store their fonts in a format, so they ignore the line.
+
+### In Texifier
+
+With an installed TeX distribution (MacTeX), choose pdfLaTeX, XeLaTeX or 
+LuaLaTeX in Texifier's typesetting settings; no option is needed.
+
+For Texifier's built-in typesetter, add the `texifier` class option:
+```
+\documentclass[texifier]{kaobook}
+```
+It leaves out microtype, uses BibTeX in place of biber, and makeindex in 
+place of xindy for the glossary, because the built-in typesetter does 
+not support them. Line breaks can therefore differ from a normal run. 
+**The option has not been tested in Texifier itself yet.** The files in 
+[examples/texifier](examples/texifier) are there to find out what works.
 
 ## Updating kaobook
 

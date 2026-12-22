@@ -1,0 +1,65 @@
+% Test 3 of 4 for Texifier's built-in typesetter: a small kaobook document.
+% Test 4 is examples/documentation/main.tex with "texifier" added to its class
+% options.
+\documentclass[
+	fontsize=10pt,
+	twoside=false,
+	secnumdepth=1,
+	texifier, % No microtype, biber or xindy, see the README
+]{kaobook}
+\usepackage[english]{babel}
+\usepackage[english=british]{csquotes}
+\usepackage{kaobiblio}
+\addbibresource{small.bib}
+\usepackage[framed=true]{kaotheorems}
+\usepackage{kaorefs}
+
+\begin{document}
+\mainmatter
+\setchapterstyle{kao}
+\setchapterpreamble[u]{\margintoc}
+\chapter{A small test}
+\labch{test}
+
+\section{Notes in the margin}
+\labsec{notes}
+This sentence has a numbered note.\sidenote{It should be in the margin, next to
+its line.} This one has a note without a number.\marginnote{Also in the margin.}
+This one cites a book\sidecite{knuth1984}, and the citation should be in the
+margin too.
+
+\section{Figures}
+\begin{marginfigure}
+	\begin{tikzpicture}\draw (0,0) circle (1); \draw (-1,0) -- (1,0);\end{tikzpicture}
+	\caption{A figure in the margin.}
+	\labfig{margin}
+\end{marginfigure}
+\reffig{margin} is in the margin. \reffig{wide} is in the text, with its caption
+in the margin.
+
+\begin{figure}[h]
+	\begin{tikzpicture}\draw[fill=gray!20] (0,0) rectangle (10,2);\end{tikzpicture}
+	\caption{A figure in the text.}
+	\labfig{wide}
+\end{figure}
+
+\section{Boxes and mathematics}
+\begin{kaobox}[title=A box]
+	A box with a coloured background.
+\end{kaobox}
+\begin{theorem}[Pythagoras]
+	In a right triangle, $a^2 + b^2 = c^2$.
+\end{theorem}
+\begin{equation}
+	\int_{-\infty}^{\infty} e^{-x^2}\,\mathrm{d}x = \sqrt{\pi}
+\end{equation}
+See \refsec{notes} of \refch{test}.
+
+\begin{lstlisting}[caption=A listing.]
+\sidenote{Text of the note}
+\end{lstlisting}
+
+\backmatter
+\setchapterstyle{plain}
+\printbibliography
+\end{document}
