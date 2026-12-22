@@ -68,6 +68,34 @@
 
 \ProcessKeyvalOptions{kao}
 
+% The line \endofdump in a document marks the end of the preamble that latexmkrc
+% stores in a format file. In a normal run it does nothing. While the format is
+% being made, mylatexformat has already defined it. Delayed writes cannot be
+% stored in a format (glossaries makes some when it is loaded), so while it is
+% being made they are expanded as usual but kept for the start of the document.
+\@ifundefined{endofdump}{%
+	\def\endofdump{}%
+}{%
+	\newtoks\kao@writes
+	\let\kao@protected@write\protected@write
+	\long\def\protected@write#1#2#3{%
+		\begingroup
+			\let\thepage\relax
+			#2%
+			\let\protect\@unexpandable@protect
+			\edef\reserved@a{\write#1{#3}}%
+			\global\kao@writes\expandafter\expandafter\expandafter{%
+				\expandafter\the\expandafter\kao@writes\reserved@a}%
+		\endgroup
+	}%
+	\let\kao@endofdump\endofdump
+	\def\endofdump{%
+		\let\protected@write\kao@protected@write
+		\AtBeginDocument{\the\kao@writes}%
+		\kao@endofdump
+	}%
+}
+
 %----------------------------------------------------------------------------------------
 %	TITLE AND AUTHOR MACROS
 %----------------------------------------------------------------------------------------
@@ -1135,20 +1163,33 @@
 	\RequirePackage{amssymb} % Must be loaded before unicode-math
 	\RequirePackage[force]{filehook} % Fixes an error
 	\RequirePackage{unicode-math} % Math fonts in xetexorluatex
-	\setromanfont[ % Libertinus Serif font
-		Scale=1.04
-	]{Libertinus Serif}
-	\setsansfont[ % Libertinus Sans font
-		Scale=1
-	]{Libertinus Sans}
-	\setmonofont[ % Libertinus Mono font
-		Scale=.89
-	]{Liberation Mono}
-	\setmathfont{Libertinus Math} % Libertinus Math font
-	\ifluatex
-	\else
-		\RequirePackage{morewrites} % Fix some errors related to floats (not necessary with LuaLaTeX
-	\fi%
+	% The Libertinus fonts are loaded by file name, so that they are found in the
+	% TeX distribution. By family name ("Libertinus Serif"), XeLaTeX only finds
+	% them when they are also installed as system fonts.
+	\setmainfont{LibertinusSerif}[ % Libertinus Serif font
+		Scale=1.04,
+		Extension=.otf,
+		UprightFont=*-Regular,
+		ItalicFont=*-Italic,
+		BoldFont=*-Bold,
+		BoldItalicFont=*-BoldItalic,
+	]
+	\setsansfont{LibertinusSans}[ % Libertinus Sans font
+		Scale=1,
+		Extension=.otf,
+		UprightFont=*-Regular,
+		ItalicFont=*-Italic,
+		BoldFont=*-Bold,
+	]
+	% Liberation Mono is not part of TeX Live, and macOS does not have it either.
+	\IfFontExistsTF{Liberation Mono}{%
+		\setmonofont{Liberation Mono}[Scale=.89]%
+	}{%
+		\PackageWarningNoLine{kao}{Liberation Mono is not installed, using
+			Libertinus Mono instead}%
+		\setmonofont{LibertinusMono-Regular.otf}[Scale=.89]%
+	}
+	\setmathfont{LibertinusMath-Regular.otf} % Libertinus Math font
 }
 \newcommand{\kao@fontmethodTex}{%
 	\RequirePackage[utf8]{inputenc} % utf8 encoding in the input (.tex) file
@@ -1159,7 +1200,6 @@
 	\RequirePackage[vvarbb,smallerops,bigdelims]{newpxmath} % Math palatino font
 	\RequirePackage[scaled=.85]{beramono} % Monospace font
 	\RequirePackage[scr=rsfso,cal=boondoxo]{mathalfa} % Mathcal from STIX, unslanted a bit
-	\RequirePackage{morewrites} % Fix some errors related to floats
 }
 
 \ifthenelse%
@@ -1173,6 +1213,34 @@
 		Should be one of "modern" or "tex"%
 	}
 }}
+
+% pdfTeX and XeTeX can only have 16 output files open. The morewrites package
+% lifts that limit, but it does so by handling every write itself, which takes
+% around 5% of the compile time, and it cannot be stored in a precompiled
+% preamble. Load it only when a document comes close to the limit: while the
+% preamble is read, or at its end if fewer than seven files are left for the
+% lists (contents, figures, tables, listings...) that are opened afterwards.
+% (LuaTeX has 128 output files and does not need the package.)
+\ifluatex\else
+	\let\kao@newwrite\newwrite
+	\def\newwrite{%
+		\ifnum\count17>10
+			\let\newwrite\kao@newwrite
+			\RequirePackage{morewrites}%
+			\expandafter\newwrite
+		\else
+			\expandafter\kao@newwrite
+		\fi
+	}
+	\AtEndPreamble{%
+		\@ifpackageloaded{morewrites}{}{%
+			\let\newwrite\kao@newwrite
+			\ifnum\count17>8
+				\RequirePackage{morewrites}%
+			\fi
+		}%
+	}
+\fi
 
 % When using the Palatino (newpxtext) font, it is better to use a 
 % slightly larger stretch.

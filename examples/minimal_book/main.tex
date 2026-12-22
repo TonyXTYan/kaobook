@@ -25,6 +25,10 @@
 % Load the package for hyperreferences
 \usepackage{kaorefs}
 
+% Everything above this line can be stored in a format file, which halves the
+% time of each pdfLaTeX run (see latexmkrc). In a normal run it does nothing.
+\endofdump
+
 \graphicspath{{images/}{./}} % Paths where images are looked for
 
 \makeindex[columns=3, title=Alphabetical Index, intoc] % Make LaTeX produce the files required to compile the index
