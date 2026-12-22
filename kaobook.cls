@@ -93,6 +93,24 @@
 %	CHAPTER HEADING STYLES
 %----------------------------------------------------------------------------------------
 
+% Set the space above and below the chapter headings. \RedeclareSectionCommand
+% does this, but it goes through every section option of KOMA-Script and takes
+% around 20 ms, and the chapter styles call it several times in each document.
+% Call it once for each pair of values and afterwards restore the two macros
+% it had set.
+\newcommand{\kao@chapterskips}[2]{%
+	\@ifundefined{kao@above@\detokenize{#1/#2}}{%
+		\RedeclareSectionCommand[beforeskip=#1,afterskip=#2]{chapter}%
+		\@ifundefined{scr@chapter@beforeskip}{}{% Without these, always use the slow way
+			\global\expandafter\let\csname kao@above@\detokenize{#1/#2}\endcsname\scr@chapter@beforeskip%
+			\global\expandafter\let\csname kao@below@\detokenize{#1/#2}\endcsname\scr@chapter@afterskip%
+		}%
+	}{%
+		\expandafter\let\expandafter\scr@chapter@beforeskip\csname kao@above@\detokenize{#1/#2}\endcsname%
+		\expandafter\let\expandafter\scr@chapter@afterskip\csname kao@below@\detokenize{#1/#2}\endcsname%
+	}%
+}
+
 % Command to easily switch between chapter styles
 \DeclareDocumentCommand{\setchapterstyle}{m}{%
 	\ifthenelse{\equal{plain}{#1}}{\chapterstyleplain}{}
@@ -108,7 +126,7 @@
 	\renewcommand*{\chapterformat}{%
 		\mbox{\chapappifchapterprefix{\nobreakspace}\thechapter%
 		\autodot\IfUsePrefixLine{}{\enskip}}}
-	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}
+	\kao@chapterskips{0cm}{10\vscale}
 	\setlength{\mtocshift}{-1\vscale}
 }
 
@@ -134,7 +152,7 @@
 			]{\@hangfrom{##2}{##3}};
 		\end{tikzpicture}
 	}
-	\RedeclareSectionCommand[beforeskip=-55\vscale,afterskip=6\vscale]{chapter}
+	\kao@chapterskips{-55\vscale}{6\vscale}
 	\setlength{\mtocshift}{-1\vscale}
 }
 
@@ -164,7 +182,7 @@
 		\makebox[\textwidth+\marginparsep+\marginparwidth][l]{\hrulefill[1.1pt]}%
 		}%
 	}%
-	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}
+	\kao@chapterskips{0cm}{10\vscale}
 	\setlength{\mtocshift}{-1\vscale}%
 }
 
@@ -227,7 +245,7 @@
 	    	\fi%
 	    }%
     }%
-	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
+	\kao@chapterskips{0cm}{10\vscale}%
 	\setlength{\mtocshift}{-3.5\vscale}%
 }
 
@@ -239,7 +257,7 @@
 	}%
 	\chapterstylebar%
 	% beforeskip=-(figure_height-top_margin)
-	\RedeclareSectionCommand[beforeskip=-#1, afterskip=6\vscale]{chapter}%
+	\kao@chapterskips{-#1}{6\vscale}%
 	\setlength{\mtocshift}{0cm}%
 }
 

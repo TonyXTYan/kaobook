@@ -18,7 +18,19 @@
 \RequirePackage{amsthm} % Needed by cleveref
 \RequirePackage{varioref}
 \RequirePackage{hyperref}
+% cleveref queues a large block of definitions with \AtBeginDocument for every
+% language it knows, fifteen of them under polyglossia. LaTeX's hook code walks
+% through each block token by token, which costs LuaLaTeX over a second per run.
+% Collect the blocks in a token register while cleveref loads, and queue only
+% the register. The same code runs, in the same order.
+\newtoks\kaorefs@begindocument
+\let\kaorefs@AtBeginDocument\AtBeginDocument
+\long\def\AtBeginDocument#1{%
+	\global\kaorefs@begindocument\expandafter{\the\kaorefs@begindocument#1}%
+}
 \RequirePackage[capitalise,nameinlink,noabbrev]{cleveref}
+\let\AtBeginDocument\kaorefs@AtBeginDocument
+\AtBeginDocument{\the\kaorefs@begindocument}
 
 
 %----------------------------------------------------------------------------------------

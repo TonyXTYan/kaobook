@@ -155,9 +155,32 @@
 	\supercite{#1} \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
 }
 
-% The following command needs to be redefined every time \sidecite is called in order for \DeclareCiteCommand's wrapper to work correctly
-\NewDocumentCommand{\kaobiblio@marginnote}{m}{%
-	\marginnote{#1}%
+% The margin citations are printed by two cite commands that wrap their output
+% in \kaobiblio@marginnote. They are declared once, here: \DeclareCiteCommand is
+% slow (around 20 ms), so declaring them again at every \sidecite made each
+% margin citation cost several times more than the \cite next to it. Only the
+% vertical shift changes from call to call; it is kept in \kaobiblio@shift.
+\newcommand{\kaobiblio@shift}{}
+\newcommand{\kaobiblio@setshift}[1]{\def\kaobiblio@shift{#1}}
+\newcommand{\kaobiblio@marginnote}[1]{%
+	\expandafter\kaobiblio@@marginnote\expandafter{\kaobiblio@shift}{#1}%
+}
+\newcommand{\kaobiblio@@marginnote}[2]{\marginnote[#1]{#2}}
+
+\DeclareCiteCommand{\kaobiblio@sidecite}[\kaobiblio@marginnote]{%
+}{%
+	\formatmargincitation{\thefield{entrykey}}%
+}{%
+	\\% separator between multiple citations
+}{%
+}
+
+\DeclareCiteCommand{\kaobiblio@sidesupercite}[\kaobiblio@marginnote]{%
+}{%
+	\formatmarginsupercitation{\thefield{entrykey}}%
+}{%
+	\\% separator between multiple citations
+}{%
 }
 
 % biblatex-like commands that also print a citation in the margin
@@ -173,16 +196,7 @@
 % Third optional argument: postnote
 % Mandatory argument: citation key
 \NewDocumentCommand{\sidecite}{o o o m}{%
-	\RenewDocumentCommand{\kaobiblio@marginnote}{m}{%
-		\marginnote[#1]{##1}%
-	}%
-	\DeclareCiteCommand{\kaobiblio@sidecite}[\kaobiblio@marginnote]{%
-	}{%
-		\formatmargincitation{\thefield{entrykey}}%
-	}{%
-		\\% separator between multiple citations
-	}{%
-	}%
+	\kaobiblio@setshift{#1}%
 	% With this we print the marker in the text and add the item to the bibliography at the end
 	\IfNoValueOrEmptyTF{#2}%
 	{\def\@tempa{\cite{#4}\kaobiblio@sidecite{#4}}}%
@@ -206,23 +220,14 @@
 % Third optional argument: postnote
 % Mandatory argument: citation key
 \NewDocumentCommand{\sidesupercite}{o o o m}{%
-	\RenewDocumentCommand{\kaobiblio@marginnote}{m}{%
-		\marginnote[#1]{##1}%
-	}%
-	\DeclareCiteCommand{\kaobiblio@sidesupercite}[\kaobiblio@marginnote]{%
-	}{%
-		\formatmarginsupercitation{\thefield{entrykey}}%
-	}{%
-		\\% separator between multiple citations
-	}{%
-	}%
+	\kaobiblio@setshift{#1}%
 	% With this we print the marker in the text and add the item to the bibliography at the end
 	\IfNoValueOrEmptyTF{#2}%
 	{\def\@tempa{\supercite{#4}\kaobiblio@sidesupercite{#4}}}%
 	{\IfNoValueOrEmptyTF{#3}%
 		{\IfNoValueTF{#3}%
 			{\def\@tempa{\supercite[#2]{#4}\kaobiblio@sidesupercite{#4}}}%
-			{\def\@tempa{\supercite[#2][]{#4}\kaobook@sidesupercite{#4}}}% postnote is empty, so pass empty postnote
+			{\def\@tempa{\supercite[#2][]{#4}\kaobiblio@sidesupercite{#4}}}% postnote is empty, so pass empty postnote
 		}%
 		{\def\@tempa{\supercite[#2][#3]{#4}\kaobiblio@sidesupercite{#4}}}%
 	}%
@@ -235,23 +240,14 @@
 % Third optional argument: postnote
 % Mandatory argument: citation key
 \NewDocumentCommand{\sidetextcite}{o o o m}{%
-	\RenewDocumentCommand{\kaobiblio@marginnote}{m}{%
-		\marginnote[#1]{##1}%
-	}%
-	\DeclareCiteCommand{\kaobiblio@sidecite}[\kaobiblio@marginnote]{%
-	}{%
-		\formatmargincitation{\thefield{entrykey}}%
-	}{%
-		\\% separator between multiple citations
-	}{%
-	}%
+	\kaobiblio@setshift{#1}%
 	% With this we print the marker in the text and add the item to the bibliography at the end
 	\IfNoValueOrEmptyTF{#2}%
 		{\def\@tempa{\textcite{#4}\kaobiblio@sidecite{#4}}}%
 		{\IfNoValueOrEmptyTF{#3}%
 			{\IfNoValueTF{#3}%
 				{\def\@tempa{\textcite[#2]{#4}\kaobiblio@sidecite{#4}}}%
-				{\def\@tempa{\textcite[#2][]{#4}\kaobook@sidecite{#4}}}% postnote is empty, so pass empty postnote
+				{\def\@tempa{\textcite[#2][]{#4}\kaobiblio@sidecite{#4}}}% postnote is empty, so pass empty postnote
 			}%
 			{\def\@tempa{\textcite[#2][#3]{#4}\kaobiblio@sidecite{#4}}}%
 		}%
@@ -269,20 +265,11 @@
 % Fourth optional argument: postnote
 % Mandatory argument: citation key
 \NewDocumentCommand{\sideparencite}{s o o o m}{%
-	\RenewDocumentCommand{\kaobiblio@marginnote}{m}{%
-		\marginnote[#2]{##1}%
-	}%
-	\DeclareCiteCommand{\kaobiblio@sidecite}[\kaobiblio@marginnote]{%
-	}{%
-		\formatmargincitation{\thefield{entrykey}}%
-	}{%
-		\\% separator between multiple citations
-	}{%
-	}%
+	\kaobiblio@setshift{#2}%
 	% With this we print the marker in the text and add the item to the bibliography at the end
 	\IfBooleanTF#1%
 		{\IfNoValueOrEmptyTF{#3}%
-			{\parencite*{#5}\kaobiblio@sidecite{#5}}%
+			{\def\@tempa{\parencite*{#5}\kaobiblio@sidecite{#5}}}%
 			{\IfNoValueOrEmptyTF{#4}%
 				{\IfNoValueTF{#4}%
 					{\def\@tempa{\parencite*[#3]{#5}\kaobiblio@sidecite{#5}}}%
