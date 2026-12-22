@@ -1,3 +1,7 @@
+% This is a modified version of kaobook.cls from the kaobook class by Federico
+% Marotta. The changes are listed in FORK.md. The original is at
+% https://github.com/fmarotta/kaobook
+%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % kaobook
 % LaTeX Class
@@ -25,7 +29,7 @@
 %----------------------------------------------------------------------------------------
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{kaobook}[2021/08/23 v0.9.8 kaobook]
+\ProvidesClass{kaobook}[2026/12/22 v0.9.8 kaobook (modified, see FORK.md)]
 \newcommand{\@baseclass}{scrbook} % Base class name
 
 % Set the default options

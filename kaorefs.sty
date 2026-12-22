@@ -1,4 +1,8 @@
-\ProvidesPackage{kaorefs}
+% This is a modified version of kaorefs.sty from the kaobook class by Federico
+% Marotta. The changes are listed in FORK.md. The original is at
+% https://github.com/fmarotta/kaobook
+%
+\ProvidesPackage{kaorefs}[2026/12/22 v0.9.8 kaorefs (modified, see FORK.md)]
 
 %----------------------------------------------------------------------------------------
 %	PACKAGE OPTIONS AND DEPENDENCIES
@@ -22,15 +26,21 @@
 % language it knows, fifteen of them under polyglossia. LaTeX's hook code walks
 % through each block token by token, which costs LuaLaTeX over a second per run.
 % Collect the blocks in a token register while cleveref loads, and queue only
-% the register. The same code runs, in the same order.
+% the register. The same code runs, in the same order. The register is queued
+% first and under cleveref's name, because LaTeX itself adds corrections for
+% cleveref that have to run after cleveref's own code.
 \newtoks\kaorefs@begindocument
+\@ifundefined{AddToHook}{%
+	\AtBeginDocument{\the\kaorefs@begindocument}%
+}{%
+	\AddToHook{begindocument}[cleveref]{\the\kaorefs@begindocument}%
+}
 \let\kaorefs@AtBeginDocument\AtBeginDocument
 \long\def\AtBeginDocument#1{%
 	\global\kaorefs@begindocument\expandafter{\the\kaorefs@begindocument#1}%
 }
 \RequirePackage[capitalise,nameinlink,noabbrev]{cleveref}
 \let\AtBeginDocument\kaorefs@AtBeginDocument
-\AtBeginDocument{\the\kaorefs@begindocument}
 
 
 %----------------------------------------------------------------------------------------

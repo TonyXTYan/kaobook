@@ -1,4 +1,8 @@
-\ProvidesPackage{kaotheorems}
+%% This is a modified version of kaotheorems.sty from the kaobook class by
+%% Federico Marotta. The changes are listed in FORK.md. The original is at
+%% https://github.com/fmarotta/kaobook
+%%
+\ProvidesPackage{kaotheorems}[2026/12/22 v0.9.8 kaotheorems (modified, see FORK.md)]
 
 %----------------------------------------------------------------------------------------
 %	PACKAGE OPTIONS AND DEPENDENCIES
@@ -32,6 +36,18 @@
 \RequirePackage{amsmath} % Improved mathematics
 \RequirePackage{amsthm} % Mathematical environments
 \RequirePackage{thmtools} % Theorem styles
+\RequirePackage{ifthen} % Conditionals
+
+% thmtools 0.76 gives theorems that share a counter an alias of it. In recent
+% LaTeX releases (TeX Live 2026), \newtheorem then calls \newcounteralias with
+% the alias as both arguments, which is an error: "Command \c@lemma already
+% defined". There is nothing left to do in that case, so skip it.
+\@ifundefined{newcounteralias}{}{%
+	\let\kaotheorems@newcounteralias\newcounteralias
+	\renewcommand\newcounteralias[2]{%
+		\ifthenelse{\equal{#1}{#2}}{}{\kaotheorems@newcounteralias{#1}{#2}}%
+	}%
+}
 
 %----------------------------------------------------------------------------------------
 %	STYLE DEFINITIONS
