@@ -191,7 +191,8 @@ your document to MacTeX, something in your preamble is the reason: FORK.md
 lists what does that.
 
 It was tested in Texifier 1.9.33 with the files in 
-[examples/texifier](examples/texifier) and the manual. Known limits:
+[examples/texifier](examples/texifier) and the manual, and the page follows 
+while you type. Known limits:
 
 * The line from a `\todo` note to its place in the text can be missing.
 * A `\marginnote` with an offset is in the wrong place inside a formula or 

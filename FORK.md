@@ -47,10 +47,10 @@ there on 23 December 2026, with Auto-Sense on:
   errors. The manual has 47 pages there, and 44 with pdfLaTeX.
 * Margin notes in normal text and in theorems are within 1 pt of where 
   pdfLaTeX puts them.
-* **Not tested: whether the page follows while you type.** It does when the 
-  file changes on disk.
 
-The fixes for margin notes above are newer than that test.
+With commit `8df8a6e`, which has the fixes for margin notes above, the page of 
+the small example follows while you type. The manual has not been built in 
+Texifier again since then.
 
 The `texifier` class option does the following:
 
