@@ -91,9 +91,15 @@
 
 \ProcessKeyvalOptions{kao}
 
+% With Auto-Sense on, Texifier looks through the source for things that its
+% built-in typesetter does not support, and changes to an external one if it
+% finds any, whether or not they are used. So those packages are loaded with this
+% command, and not with \RequirePackage.
+\providecommand*{\kao@load}{\RequirePackage}
+
 % kaobook itself does not use this package, and Texifier stops at it.
 \ifkao@texifier\else
-	\RequirePackage{options} % Manage class options
+	\kao@load{options} % Manage class options
 \fi
 
 % The line \endofdump in a document marks the end of the preamble that latexmkrc
@@ -389,7 +395,7 @@
 \RequirePackage{setspace} % Required to easily set the space between lines
 \RequirePackage{hyphenat} % Hyphenation for special fonts
 \ifkao@texifier\else
-	\RequirePackage{microtype} % Improves character and word spacing
+	\kao@load{microtype} % Improves character and word spacing
 \fi
 \RequirePackage{needspace} % Required to prevent page break right after a sectioning command
 \RequirePackage{xspace} % Better print trailing whitespace
@@ -488,6 +494,8 @@
 				}%
 			\fi\fi%
 		}%
+		% As with \pdfsavepos, measure from the text and not from a minipage
+		\AtBeginDocument{\edef\marginnotetextwidth{\the\textwidth}}%
 	}{}\fi
 \fi
 %\RequirePackage{marginfix} % Make marginpars float freely; it should not be loaded as it prevents the marginnotes to stay aligned with the main text
@@ -630,9 +638,14 @@
 \RequirePackage{tikz} % Allows to draw custom shapes
 \RequirePackage{tikzpagenodes} % Allows to anchor tikz nodes to page elements
 \ifkao@texifier
-	% Texifier cannot tell where something ends up on the page, so do not ask:
-	% remember picture then has no effect.
-	\ifluatex\else\@ifundefined{pdfsavepos}{\def\pgfsys@markposition#1{}}{}\fi
+	% If the driver of pgf needs \pdfsavepos and it does not exist, do not ask for
+	% positions: remember picture then has no effect.
+	\ifluatex\else\@ifundefined{pdfsavepos}{%
+		\edef\kao@tempa{\meaning\pgfsys@markposition}%
+		\edef\kao@tempb{\detokenize{pdfsavepos}}%
+		\expandafter\expandafter\expandafter\in@\expandafter\expandafter\expandafter{\expandafter\kao@tempb\expandafter}\expandafter{\kao@tempa}%
+		\ifin@\def\pgfsys@markposition#1{}\fi%
+	}{}\fi
 \fi
 \RequirePackage[hypcap=true]{caption} % Correctly placed anchors for hyperlinks
 \RequirePackage{floatrow} % Set up captions of floats
@@ -644,7 +657,7 @@
 	\RequirePackage{listings} % Print code listings
 \fi
 \ifminted
-	\RequirePackage{minted} % (must be loaded after floatrow and before scrhack)
+	\kao@load{minted} % (must be loaded after floatrow and before scrhack)
 	\AtBeginDocument{\counterwithin{listing}{chapter}}
 \fi
 % \RequirePackage{atbegshi}
@@ -1234,8 +1247,8 @@
 
 \newcommand{\kao@fontmethodModern}{%
 	\RequirePackage{amssymb} % Must be loaded before unicode-math
-	\RequirePackage[force]{filehook} % Fixes an error
-	\RequirePackage{unicode-math} % Math fonts in xetexorluatex
+	\kao@load[force]{filehook} % Fixes an error
+	\kao@load{unicode-math} % Math fonts in xetexorluatex
 	% The Libertinus fonts are loaded by file name, so that they are found in the
 	% TeX distribution. By family name ("Libertinus Serif"), XeLaTeX only finds
 	% them when they are also installed as system fonts.
@@ -1301,7 +1314,7 @@
 	\def\newwrite{%
 		\ifnum\count17>10
 			\let\newwrite\kao@newwrite
-			\RequirePackage{morewrites}%
+			\kao@load{morewrites}%
 			\expandafter\newwrite
 		\else
 			\expandafter\kao@newwrite
@@ -1311,7 +1324,7 @@
 		\@ifpackageloaded{morewrites}{}{%
 			\let\newwrite\kao@newwrite
 			\ifnum\count17>8
-				\RequirePackage{morewrites}%
+				\kao@load{morewrites}%
 			\fi
 		}%
 	}
@@ -1434,7 +1447,20 @@
 %----------------------------------------------------------------------------------------
 
 % kaobox
-\RequirePackage[most]{tcolorbox}
+\ifkao@texifier
+	\RequirePackage[many,listingsutf8]{tcolorbox} % Texifier stops at vignette, a part of "most"
+	% Start the margin notes from the edge of the box and not from its text (see
+	% \mn@vadjust above)
+	\ifluatex\else\@ifundefined{pdfsavepos}{%
+		\newcommand{\kao@boxinset}{\dimexpr\kvtcb@left@rule+\kvtcb@boxsep+\kvtcb@leftupper\relax}%
+		\tcbset{every box/.append style={code={%
+			\def\marginnoterightadjust{-\kao@boxinset}%
+			\def\marginnoteleftadjust{\kao@boxinset}%
+		}}}%
+	}{}\fi
+\else
+	\kao@load[most]{tcolorbox}
+\fi
 
 % Define a new environment using the style created above
 \newtcolorbox{kaobox}[1][]{
@@ -1531,7 +1557,7 @@
 \ifkao@texifier
 	\RequirePackage[toc,numberedsection=nameref]{glossaries}
 \else
-	\RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
+	\kao@load[xindy,toc,numberedsection=nameref]{glossaries}
 \fi
 \RequirePackage[intoc]{nomencl}
 

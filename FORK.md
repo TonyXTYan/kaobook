@@ -35,28 +35,48 @@ Based on upstream commit `f8e2410` (20 December 2026).
 
 Texifier typesets live only with its own typesetter, TexpadTeX. In Texifier 
 1.9.33 it reports itself as a LaTeX of April 2017, without `\expanded`, 
-`\pdfsavepos` and `\pdflastxpos`. **kaobook did not run in it when it was 
-last tested (23 December 2026):** it stopped at `\usepackage{options}` with 
-"Infinite loop detected in definition". Whether the packages after that 
-one work there is not known yet.
+`\pdfsavepos` and `\pdflastxpos`. Tested there on 23 December 2026:
 
-The `texifier` class option now does the following:
+* The class as it was stopped at `\usepackage{options}` with "Infinite loop 
+  detected in definition".
+* A patched copy, without that package and with `many` in place of `most` 
+  for tcolorbox, compiled: the small example without errors, and the 
+  manual with 46 pages. Every other package that kao.sty loads with 
+  pdfLaTeX works.
+* **This branch has the same changes, written differently, and has not been 
+  tried in Texifier yet.** Whether the page follows while you type has not 
+  been confirmed either; it does when the file changes on disk.
+
+The `texifier` class option does the following:
 
 | Change | Reason |
 |---|---|
 | No options package | TexpadTeX stops at it. kaobook does not use it; a document that does has to load it. |
+| tcolorbox with `many,listingsutf8` in place of `most` | TexpadTeX stops at the vignette library. `external`, `magazine` and `poster` are not loaded either. |
 | No microtype, biber (BibTeX instead) or xindy (makeindex instead) | Not supported, according to the [documentation of Texifier](https://www.texifier.com/docs/tutorials/tex/typesetters/texpadtex/package-coverage) |
 | No morewrites | It handles every write itself |
 | Without `\pdfsavepos`, margin notes are placed from the left end of the line | marginnote needs the position in the line, and puts the notes too far to the right without it |
-| Without `\pdfsavepos`, `remember picture` has no effect | It stops with an error otherwise. The line from a `\todo` note to its place in the text is missing. |
+| Without `\pdfsavepos`, `remember picture` has no effect if the driver of pgf needs it | It stops with an error otherwise. The line from a `\todo` note to its place in the text is then missing. |
+
+Margin notes with an offset are then in the same place as with 
+`\pdfsavepos`, also from inside lists, kaoboxes, theorems and minipages at 
+the left end of the line. They are in the wrong place from inside a formula 
+or a minipage that is further to the right.
+
+Texifier's Auto-Sense looks through the source and changes the document to 
+MacTeX if it finds something that TexpadTeX does not support, even if it is 
+not used. `most` is one such thing, and there is at least one more. The 
+packages that are not for TexpadTeX are therefore loaded with `\kao@load`, 
+which is the same as `\RequirePackage` under another name. Whether that is 
+enough has not been tried.
 
 Two more changes are for old versions of LaTeX and KOMA-Script in general: 
 `\marginskip` works before LaTeX 2018-12, and the styles of the table of 
 contents before KOMA-Script 2019.
 
-With these changes the manual and the small example compile without errors 
-on a pdfTeX that has the same LaTeX (2017-04-15), the packages of TeX Live 
-2017 and none of the three commands above. That is only a stand-in: it 
+The manual and the small example also compile without errors on a pdfTeX 
+that has the same LaTeX (2017-04-15), the packages of TeX Live 2017 and none 
+of the three commands above. That is a stand-in for checking the layout, and 
 does not show what TexpadTeX itself does. `examples/texifier` has the test 
 files for that.
 

@@ -53,8 +53,22 @@
 %	STYLE DEFINITIONS
 %----------------------------------------------------------------------------------------
 
+% Load tcolorbox. Texifier stops at vignette, a part of "most".
+% (This is not inside the \ifkaotheorems@framed below, because TeX would not see
+% the \csname as an \if when it skips that part. For \kao@load, see kao.sty.)
+\providecommand*{\kao@load}{\RequirePackage}
+\newcommand{\kaotheorems@loadtcolorbox}{%
+	\@ifundefined{ifkao@texifier}{\kao@load[most]{tcolorbox}}{%
+		\csname ifkao@texifier\endcsname%
+			\RequirePackage[many,listingsutf8]{tcolorbox}%
+		\else%
+			\kao@load[most]{tcolorbox}%
+		\fi%
+	}%
+}
+
 \ifkaotheorems@framed% Define the style of the mdframed boxes for theorems
-	\RequirePackage[most]{tcolorbox}
+	\kaotheorems@loadtcolorbox
 
 	% Box style
 	\tcbset{tcbkao/.style={
