@@ -12,7 +12,7 @@ jobs:
         id: find-dirs
         run: |
           cd examples
-          echo "matrix={\"dir\":[$(for dir in $(echo */); do echo -n \"${dir%?}\",; done)]}" >> $GITHUB_OUTPUT
+          echo "matrix={\"dir\":[$(for file in */main.tex; do echo -n \"${file%/main.tex}\",; done)]}" >> $GITHUB_OUTPUT
   build_latex:
     needs: find_examples
     runs-on: ubuntu-latest
