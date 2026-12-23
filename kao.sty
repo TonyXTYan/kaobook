@@ -23,7 +23,6 @@
 \RequirePackage[dvipsnames,table]{xcolor} % Colours
 \RequirePackage{iftex} % Check whether XeTeX is being used
 \RequirePackage{xifthen} % Easy conditionals
-\RequirePackage{options} % Manage class options
 \RequirePackage{xparse} % Parse arguments for macros
 \RequirePackage{xpatch} % Patch LaTeX code in external packages
 \RequirePackage{xstring} % Parse strings
@@ -91,6 +90,11 @@
 \DeclareBoolOption{texifier}
 
 \ProcessKeyvalOptions{kao}
+
+% kaobook itself does not use this package, and Texifier stops at it.
+\ifkao@texifier\else
+	\RequirePackage{options} % Manage class options
+\fi
 
 % The line \endofdump in a document marks the end of the preamble that latexmkrc
 % stores in a format file. In a normal run it does nothing. While the format is
@@ -467,6 +471,25 @@
 \extrafloats{100} % Require more floats
 
 \RequirePackage{marginnote} % Provides options for margin notes
+\ifkao@texifier
+	% Without \pdfsavepos, marginnote does not know where in the line it is, and
+	% its notes end up too far to the right. So start from the left end of the
+	% line instead, where \vadjust puts things.
+	\ifluatex\else\@ifundefined{pdfsavepos}{%
+		\let\kao@mn@vadjust\mn@vadjust%
+		\renewcommand{\mn@vadjust}[1]{%
+			\ifmmode\kao@mn@vadjust{#1}\else\ifinner\kao@mn@vadjust{#1}\else%
+				\vadjust{%
+					\nobreak\kern-\dp\strutbox%
+					\setbox\@tempboxa\hbox{\kao@mn@vadjust{#1}}%
+					\ht\@tempboxa\z@\dp\@tempboxa\z@%
+					\box\@tempboxa%
+					\nobreak\kern\dp\strutbox%
+				}%
+			\fi\fi%
+		}%
+	}{}\fi
+\fi
 %\RequirePackage{marginfix} % Make marginpars float freely; it should not be loaded as it prevents the marginnotes to stay aligned with the main text
 \RequirePackage{sidenotes} % Use sidenotes
 \RequirePackage{chngcntr} % Reset counters at sections
@@ -606,6 +629,11 @@
 \setkeys{Gin}{width=\linewidth,totalheight=\textheight,keepaspectratio} % Improves figure scaling
 \RequirePackage{tikz} % Allows to draw custom shapes
 \RequirePackage{tikzpagenodes} % Allows to anchor tikz nodes to page elements
+\ifkao@texifier
+	% Texifier cannot tell where something ends up on the page, so do not ask:
+	% remember picture then has no effect.
+	\ifluatex\else\@ifundefined{pdfsavepos}{\def\pgfsys@markposition#1{}}{}\fi
+\fi
 \RequirePackage[hypcap=true]{caption} % Correctly placed anchors for hyperlinks
 \RequirePackage{floatrow} % Set up captions of floats
 \RequirePackage{booktabs} % Nicer tables
@@ -646,7 +674,8 @@
 
 % The marginfix package prevents the margin notes to stay aligned with the main text, so it cannot be used. However, we define the \marginskip command, which is the only command we need from that package.
 \newcommand\marginskip[1]{%
-	\marginpar{\@margin@par\vspace{#1 - \baselineskip}}% We subtract the \baselineskip that we have in margin pars.
+	% Before 2018, \vspace did not use calc, so do the subtraction first.
+	\marginpar{\@margin@par\setlength{\@tempskipa}{#1 - \baselineskip}\vspace{\@tempskipa}}% We subtract the \baselineskip that we have in margin pars.
 }
 
 \newlength{\kaomarginskipabove} % Specify the space above a marginfigure, margintable or marginlisting
@@ -1009,6 +1038,24 @@
 \fi
 
 % Define the style for toc entries
+% KOMA-Script did not have \DeclareTOCStyleEntries before 2019, and needed the
+% level of every entry.
+\@ifundefined{DeclareTOCStyleEntries}{%
+	\newcommand{\DeclareTOCStyleEntries}[3][]{%
+		\@for\kao@tempa:=#3\do{%
+			\@ifundefined{kao@toclevel@\kao@tempa}{\def\kao@tempb{1}}{%
+				\edef\kao@tempb{\csname kao@toclevel@\kao@tempa\endcsname}%
+			}%
+			\edef\kao@tempb{level=\kao@tempb,\unexpanded{#1}}%
+			\edef\kao@tempb{\unexpanded{\DeclareTOCStyleEntry}[{\unexpanded\expandafter{\kao@tempb}}]{\unexpanded{#2}}{\kao@tempa}}%
+			\kao@tempb%
+		}%
+	}%
+	\@namedef{kao@toclevel@part}{-1}%
+	\@namedef{kao@toclevel@chapter}{0}%
+	\@namedef{kao@toclevel@subsection}{2}%
+	\@namedef{kao@toclevel@subsubsection}{3}%
+}{}
 \@ifpackagelater{scrbase}{2019/10/11}{%
 	\DeclareTOCStyleEntries[level=1,indent=0em,numwidth=2em,dynnumwidth=yes,pagenumberwidth=2.1em]{tocline}{figure,table,lstlisting,listing}%
 	\DeclareTOCStyleEntries[dynnumwidth=yes]{tocline}{subsubsection,subsection,section,chapter,part}%

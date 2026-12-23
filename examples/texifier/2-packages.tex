@@ -1,7 +1,8 @@
 % Test 2 of 4 for Texifier's built-in typesetter: which package stops it?
 % These are the packages that kaobook loads, in the same order, one per line.
 % The first line with an error names the package to look at. Comment it out and
-% typeset again to find the next one.
+% typeset again to find the next one. (options is left out because Texifier
+% 1.9.33 stops at it, and kaobook does not need it.)
 \documentclass[a4paper, fontsize=10pt, parskip=half]{scrbook}
 \usepackage{kvoptions}
 \usepackage{etoolbox}
@@ -9,7 +10,6 @@
 \usepackage[dvipsnames, table]{xcolor}
 \usepackage{iftex}
 \usepackage{xifthen}
-\usepackage{options}
 \usepackage{xparse}
 \usepackage{xpatch}
 \usepackage{xstring}

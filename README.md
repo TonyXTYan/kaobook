@@ -2,7 +2,7 @@
 
 > This branch is a modified version of 
 > [fmarotta/kaobook](https://github.com/fmarotta/kaobook): it compiles 
-> faster and adds an option for Texifier. [FORK.md](FORK.md) lists the 
+> faster and has the beginnings of a mode for Texifier. [FORK.md](FORK.md) lists the 
 > changes. Please report problems with it here and not to the original 
 > project.
 
@@ -176,17 +176,19 @@ store their fonts in a format, so they ignore the line.
 ### In Texifier
 
 With an installed TeX distribution (MacTeX), choose pdfLaTeX, XeLaTeX or 
-LuaLaTeX in Texifier's typesetting settings; no option is needed.
+LuaLaTeX in Texifier's typesetting settings; no option is needed. Texifier 
+does not typeset live with these.
 
-For Texifier's built-in typesetter, add the `texifier` class option:
+**Texifier's built-in typesetter (TexpadTeX), which does typeset live, does 
+not run kaobook yet.** The `texifier` class option is the work towards it:
 ```
 \documentclass[texifier]{kaobook}
 ```
-It leaves out microtype, uses BibTeX in place of biber, and makeindex in 
-place of xindy for the glossary, because the built-in typesetter does 
-not support them. Line breaks can therefore differ from a normal run. 
-**The option has not been tested in Texifier itself yet.** The files in 
-[examples/texifier](examples/texifier) are there to find out what works.
+It leaves out or replaces what the built-in typesetter does not support 
+(see [FORK.md](FORK.md#texifier)), so line breaks can differ from a normal 
+run. The files in [examples/texifier](examples/texifier) test how far it 
+gets. Turn off Auto-Sense for each of them, because it switches the 
+document to MacTeX without asking.
 
 ## Updating kaobook
 

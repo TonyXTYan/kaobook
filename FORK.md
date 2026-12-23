@@ -33,11 +33,32 @@ Based on upstream commit `f8e2410` (20 December 2026).
 
 ### Texifier
 
-The `texifier` class option leaves out what the [documentation of 
-Texifier](https://www.texifier.com/docs/tutorials/tex/typesetters/texpadtex/package-coverage) 
-says its built-in typesetter does not support: microtype, biber and 
-xindy, and also morewrites. It has been tested with pdfLaTeX and XeLaTeX, 
-**not yet in Texifier**. `examples/texifier` has the test files.
+Texifier typesets live only with its own typesetter, TexpadTeX. In Texifier 
+1.9.33 it reports itself as a LaTeX of April 2017, without `\expanded`, 
+`\pdfsavepos` and `\pdflastxpos`. **kaobook did not run in it when it was 
+last tested (23 December 2026):** it stopped at `\usepackage{options}` with 
+"Infinite loop detected in definition". Whether the packages after that 
+one work there is not known yet.
+
+The `texifier` class option now does the following:
+
+| Change | Reason |
+|---|---|
+| No options package | TexpadTeX stops at it. kaobook does not use it; a document that does has to load it. |
+| No microtype, biber (BibTeX instead) or xindy (makeindex instead) | Not supported, according to the [documentation of Texifier](https://www.texifier.com/docs/tutorials/tex/typesetters/texpadtex/package-coverage) |
+| No morewrites | It handles every write itself |
+| Without `\pdfsavepos`, margin notes are placed from the left end of the line | marginnote needs the position in the line, and puts the notes too far to the right without it |
+| Without `\pdfsavepos`, `remember picture` has no effect | It stops with an error otherwise. The line from a `\todo` note to its place in the text is missing. |
+
+Two more changes are for old versions of LaTeX and KOMA-Script in general: 
+`\marginskip` works before LaTeX 2018-12, and the styles of the table of 
+contents before KOMA-Script 2019.
+
+With these changes the manual and the small example compile without errors 
+on a pdfTeX that has the same LaTeX (2017-04-15), the packages of TeX Live 
+2017 and none of the three commands above. That is only a stand-in: it 
+does not show what TexpadTeX itself does. `examples/texifier` has the test 
+files for that.
 
 ## Measurements
 
