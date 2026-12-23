@@ -1,0 +1,244 @@
+%% kaotexpad.sty: compatibility layer for Texifier's built-in typesetter.
+%%
+%% Load it before the class:
+%%   \RequirePackage{kaotexpad}
+%%   \documentclass{kaobook}
+%%
+%% TexpadTeX (Texifier 1.9.33) reports the LaTeX format of April 2017 and
+%% cannot report positions on the page (no \pdfsavepos). This file supplies
+%% the commands that kaobook uses from later formats and from later versions of
+%% KOMA-Script, and places the margin notes without positions. With a current
+%% LaTeX it does nothing, unless it is loaded with the option `force', which
+%% selects the second way of placing notes, for testing.
+%%
+%% Copyright (C) 2026 by the kaobook contributors
+%% This file may be distributed and/or modified under the conditions of the
+%% LaTeX Project Public License, version 1.3 or any later version.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{kaotexpad}[2026/12/23 v2.0.0 kaobook]
+
+\newif\ifkaotexpad@force
+\DeclareOption{force}{\kaotexpad@forcetrue}
+\ProcessOptions\relax
+
+\newif\ifkaotexpad@old
+\@ifl@t@r\fmtversion{2020/10/01}{}{\kaotexpad@oldtrue}
+\ifkaotexpad@old\else\ifkaotexpad@force\else
+	\expandafter\expandafter\expandafter\endinput
+\fi\fi
+
+\RequirePackage{etoolbox}
+\RequirePackage{scrlfile}
+
+%% ---------------------------------------------------------------------------
+%% Commands of later LaTeX formats and KOMA-Script versions
+%% ---------------------------------------------------------------------------
+\ifkaotexpad@old
+\def\kaotexpad@ifloaded#1{\ifcsname ver@#1.sty\endcsname\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+\RequirePackage{xparse}
+\RequirePackage{environ}
+\RequirePackage{chngcntr}
+\RequirePackage{ifxetex,ifluatex} % iftex has these names since 2019
+
+\long\def\kaotexpad@false#1#2#3{#3}
+\providecommand*\IfFormatAtLeastTF{\kaotexpad@false}
+\providecommand*\IfPackageAtLeastTF[2]{\@ifpackagelater{#1}{#2}}
+\providecommand\NewCommandCopy[2]{\let#1#2}
+\providecommand\labelformat[2]{\expandafter\def\csname p@#1\endcsname##1{#2}}
+\providecommand\MakeLinkTarget{\@ifstar\kaotexpad@target\kaotexpad@target}
+\newcommand\kaotexpad@target[1]{\Hy@raisedlink{\hyper@anchorstart{#1}\hyper@anchorend}}
+% kaobook only uses \expanded where assignments are allowed.
+\ifdefined\expanded\else
+	\protected\def\expanded#1{\begingroup\edef\kaotexpad@tmp{\endgroup#1}\kaotexpad@tmp}
+\fi
+
+\ExplSyntaxOn
+\cs_if_exist:NF \str_case_e:nnF { \cs_new_eq:NN \str_case_e:nnF \str_case_x:nnF }
+\ProvideDocumentCommand \IfBlankTF { +m } { \tl_if_blank:nTF {#1} }
+% The argument type `b' (body of an environment) is from 2019.
+\cs_set_eq:NN \kaotexpad_newenv:nnnn \NewDocumentEnvironment
+\RenewDocumentCommand \NewDocumentEnvironment { m m +m +m }
+  {
+    \tl_if_in:nnTF {#2} { +b }
+      { \kaotexpad_bodyenv:nnn {#1} {#2} {#3} }
+      { \kaotexpad_newenv:nnnn {#1} {#2} {#3} {#4} }
+  }
+\cs_new_protected:Npn \kaotexpad_bodyenv:nnn #1#2#3
+  {
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \tl_replace_once:Nnn \l_tmpa_tl { +b } { +m }
+    \exp_args:NcV \NewDocumentCommand { kaotexpad@body@#1 } \l_tmpa_tl {#3}
+    \cs_new_protected:cpn {#1}
+      { \peek_charcode_ignore_spaces:NTF [
+          { \kaotexpad_collect:nw {#1} } { \kaotexpad_collect:nw {#1} [0pt] } }
+    \cs_new:cpn { end#1 } { }
+  }
+\cs_new_protected:Npn \kaotexpad_collect:nw #1 [#2]
+  {
+    \cs_set_protected:Npn \__kaotexpad_run:n ##1
+      { \use:c { kaotexpad@body@#1 } [#2] {##1} }
+    \Collect@Body \__kaotexpad_run:n
+  }
+
+% The hooks that kaobook uses, with etoolbox and scrlfile.
+\tl_new:N \l__kaotexpad_where_tl
+\cs_new_protected:Npn \kaotexpad_hook:www #1/#2/#3\q_stop #4
+  {
+    \str_case_x:nnF { #1/#3 }
+      {
+        { env/begin } { \AtBeginEnvironment {#2} {#4} }
+        { cmd/before } { \cs_if_exist:cT {#2} { \expandafter \pretocmd \csname #2 \endcsname {#4} { } { } } }
+        { cmd/after } { \cs_if_exist:cT {#2} { \expandafter \apptocmd \csname #2 \endcsname {#4} { } { } } }
+        { package/after } { \AfterPackage {#2} {#4} }
+      }
+      { \PackageWarning {kaotexpad} {Hook~#1/#2/#3~is~not~available} }
+  }
+\providecommand \AddToHook [2] { \exp_args:Nx \kaotexpad_splithook:n {#1} {#2} }
+\cs_new_protected:Npn \kaotexpad_splithook:n #1 { \kaotexpad_hook:www #1 \q_stop }
+\ExplSyntaxOff
+
+%% KOMA-Script
+\newcommand*\kaotexpad@koma{%
+	\providecommand*\Ifthispageodd{\ifthispageodd}%
+	\providecommand*\Iftocfeature{\iftocfeature}%
+	\providecommand*\Ifattoclist{\ifattoclist}%
+	% One-time hooks around \chapter
+	\providecommand\AddtoOneTimeDoHook[2]{%
+		\ifstr{##1}{heading/preinit/chapter}{\gappto\kaotexpad@preinit{##2}}{%
+			\ifstr{##1}{heading/postinit/chapter}{\gappto\kaotexpad@postinit{##2}}{%
+				\PackageWarning{kaotexpad}{Hook ##1 is not available}}}%
+	}%
+	\ifdefined\chapter\pretocmd\chapter{\kaotexpad@runinit}{}{}\fi
+}
+\newcommand*\kaotexpad@preinit{}
+\newcommand*\kaotexpad@postinit{}
+\newcommand*\kaotexpad@runinit{%
+	\let\kaotexpad@tmpa\kaotexpad@preinit\global\let\kaotexpad@preinit\@empty\kaotexpad@tmpa
+	\let\kaotexpad@tmpa\kaotexpad@postinit\global\let\kaotexpad@postinit\@empty\kaotexpad@tmpa
+}
+\AfterClass{scrbook}{\kaotexpad@koma}
+\let\kaotexpad@afterend\AfterAtEndOfPackage
+\renewcommand\AfterAtEndOfPackage{\@ifstar\kaotexpad@afterendnow\kaotexpad@afterend}
+\newcommand\kaotexpad@afterendnow[2]{%
+	\@ifpackageloaded{#1}{\@firstofone}{\kaotexpad@afterend{#1}}{#2}%
+}
+
+%% ---------------------------------------------------------------------------
+%% Packages that have to be replaced or need other options
+%% ---------------------------------------------------------------------------
+\newcommand\kaotexpad@swap[2]{\long\expandafter\def\csname kaotexpad@load@#1\endcsname##1{#2}}
+\newcommand*\kaotexpad@skip[1]{\@namedef{ver@#1.sty}{2017/01/01}}
+\let\kaotexpad@onefile\@onefilewithoptions
+\def\@onefilewithoptions#1[#2][#3]#4{%
+	\@ifundefined{kaotexpad@load@#1}{\kaotexpad@onefile#1[#2][#3]#4}{\@nameuse{kaotexpad@load@#1}{#2}}%
+}
+\kaotexpad@skip{microtype}
+\kaotexpad@swap{tcolorbox}{\kaotexpad@onefile tcolorbox[many,listingsutf8][]\@pkgextension}
+\kaotexpad@swap{glossaries}{\kaotexpad@onefile glossaries[toc,numberedsection=nameref][]\@pkgextension}
+\kaotexpad@swap{biblatex}{\kaotexpad@onefile biblatex[{#1,backend=bibtex}][]\@pkgextension%
+	\let\DeclareSourcemap\@gobble}% source maps need biber
+
+% localtoc needs heading hooks; etoc prints the contents of the chapter.
+\kaotexpad@skip{localtoc}
+\newcommand*\marklocaltoc{\stepcounter{localtoc}}
+\newcommand*\printlocaltoc[1]{\begingroup\etocsettocstyle{}{}\localtableofcontents\endgroup}
+\newcommand*\localtoc{\marklocaltoc\printlocaltoc{\thelocaltoc}}
+
+% kaorefs needs zref-clever, which needs a later LaTeX. cleveref gives the
+% names and numbers (varioref would have to come before hyperref); the options in brackets are ignored.
+\kaotexpad@swap{kaorefs}{%
+	\RequirePackage[capitalise,nameinlink]{cleveref}%
+	\NewDocumentCommand\kref{s O{} m}{\IfBooleanTF{##1}{\cref*}{\cref}{##3}}%
+	\NewDocumentCommand\krefv{s O{} m}{\kref{##3} on page~\pageref{##3}}%
+	\NewDocumentCommand\kreft{s O{} m}{\kref{##3} (\nameref{##3})}%
+	\NewDocumentCommand\kreff{s O{} m}{\kreft{##3} on page~\pageref{##3}}%
+	\let\zcref\kref\let\zvref\krefv\let\zcsetup\@gobble
+}
+\fi % \ifkaotexpad@old
+
+%% ---------------------------------------------------------------------------
+%% Margin notes without positions on the page
+%% ---------------------------------------------------------------------------
+\@namedef{ver@scrlayer-notecolumn.sty}{2099/01/01}
+\@namedef{ver@zref-savepos.sty}{2099/01/01}
+\newif\ifkaotexpad@boxed % inside a box, where \marginpar would be lost
+\newcommand*\kaotexpad@inset{0pt} % left edge of the lines, from the text block
+\newcommand*\kaotexpad@offset{0pt}
+\newcommand*\kaotexpad@textwidth{\textwidth} % a minipage changes \textwidth
+
+% #1: t or b, #2: offset downwards, #3: text
+\newcommand\kaotexpad@note[3]{%
+	\ifkaotexpad@boxed
+		\kaotexpad@fixed{#1}{#2}{#3}%
+	\else\ifinner
+		\kaotexpad@fixed{#1}{#2}{#3}%
+	\else
+		\begingroup
+		\let\end@float\kao@orig@endfloat % \marginpar uses it to finish the note
+		\ifdim\dimexpr#2\relax=\z@
+			\marginpar{\kaotexpad@format#3}%
+		\else
+			\marginpar{\noindent\raisebox{-\dimexpr#2\relax}[\ht\strutbox][\dp\strutbox]{\kaotexpad@parbox{#1}{#3}}}%
+		\fi
+		\endgroup
+	\fi\fi
+}
+\newcommand*\kaotexpad@format{\usekomafont{notecolumn.marginpar}\noindent\ignorespaces}
+\newcommand\kaotexpad@parbox[2]{\parbox[#1]{\marginparwidth}{\kaotexpad@format#2}}
+% From the left end of the current line, which is where \vadjust puts things.
+\newcommand\kaotexpad@fixed[3]{%
+	\begingroup
+	\setbox\@tempboxa\hbox to\z@{%
+		\kern-\dimexpr\kaotexpad@inset\relax
+		\kaotexpad@ifleft{\kern-\dimexpr\marginparsep+\marginparwidth\relax}{\kern\dimexpr\kaotexpad@textwidth+\marginparsep\relax}%
+		\raisebox{-\dimexpr#2\relax}[\z@][\z@]{\kaotexpad@parbox{#1}{#3}}\hss}%
+	\ht\@tempboxa\z@\dp\@tempboxa\z@
+	\ifhmode
+		\ifinner\box\@tempboxa\else
+			\vadjust{\nobreak\kern-\dp\strutbox\box\@tempboxa\nobreak\kern\dp\strutbox}%
+		\fi
+	\else
+		\nointerlineskip\box\@tempboxa
+	\fi
+	\endgroup
+}
+\newcommand\kaotexpad@ifleft{%
+	\if@twoside
+		\Ifthispageodd{\let\kaotexpad@tmp\@secondoftwo}{\let\kaotexpad@tmp\@firstoftwo}%
+	\else
+		\let\kaotexpad@tmp\@secondoftwo
+	\fi
+	\kaotexpad@tmp
+}
+\NewDocumentCommand\makenote{s o s +m}{\kaotexpad@note{t}{\kaotexpad@offset}{#4}}
+
+\newcommand*\kaotexpad@kaobook{%
+	\newkomafont{notecolumn.marginpar}{\small}%
+	\renewcommand\kao@queue[2]{%
+		\kaotexpad@note{t}{\kaotexpad@offset}{##2\ifdim\marginnotegap>\z@\par\vskip\marginnotegap\fi}%
+	}%
+	\renewcommand\kao@shiftanchor[2]{%
+		\begingroup\edef\kaotexpad@offset{\the\dimexpr\kao@voffset{##1}\relax}##2\endgroup
+	}%
+	\RenewDocumentCommand\fixednote{O{0pt} O{t} +m}{%
+		\kaotexpad@note{##2}{\kao@voffset{##1}}{##3}%
+	}%
+	\RenewDocumentCommand\sidetoc{}{\kaotexpad@note{t}{0pt}{\localtoc}}%
+	\let\kaotexpad@pagelayout\pagelayout
+	\renewcommand*\pagelayout[1]{%
+		\kaotexpad@pagelayout{##1}\edef\kaotexpad@textwidth{\the\textwidth}%
+	}%
+	% \minipage, \parbox, floats and tcolorbox all come through here.
+	\appto\@arrayparboxrestore{\kaotexpad@boxedtrue}%
+	\tcbset{every box/.append style={code={%
+		\kaotexpad@boxedtrue
+		\def\kaotexpad@inset{\dimexpr\kvtcb@left@rule+\kvtcb@boxsep+\kvtcb@leftupper\relax}%
+	}}}%
+	\ifkaotexpad@old
+		\RequirePackage{etoc}\newcounter{localtoc}%
+		% Older versions of hyperref only allow this in the preamble.
+		\AfterEndPreamble{\let\@ifpackageloaded\kaotexpad@ifloaded\define@key{Hyp}{naturalnames}[true]{\csname Hy@naturalnames####1\endcsname}}%
+	\fi
+}
+\AfterClass{kaobook}{\kaotexpad@kaobook}
+\endinput
