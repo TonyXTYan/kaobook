@@ -61,7 +61,25 @@ $clean_ext .= ' %R-kao-preamble.*';
 sub kao_pdflatex {
 	my ($base, $source, @options) = @_;
 	my $format = kao_format($base, $source);
-	return system('pdflatex', ($format ? "-fmt=$format" : ()), @options, $source);
+	my $return = system('pdflatex', ($format ? "-fmt=$format" : ()), @options, $source);
+	kao_record_dependencies($format, $base) if $format;
+	return $return;
+}
+
+# latexmk learns from the .fls file which files were read, and does not see the
+# ones that are in the format. Add them, or else it would not run again after a
+# change to only a .sty file.
+sub kao_record_dependencies {
+	my ($format, $base) = @_;
+	my $fls = ($main::aux_dir1 // '') . "$base.fls";
+	return unless -e $fls;
+	open(my $in, '<', "$format.dep") or return;
+	open(my $out, '>>', $fls) or return;
+	<$in>; # The first line is the digest
+	while (<$in>) {
+		print $out "INPUT $1\n" if /^\d+ \d+ (.+?)\r?\n?$/;
+	}
+	close $out;
 }
 
 # The part of the main file that is stored, or undef if there is no \endofdump
