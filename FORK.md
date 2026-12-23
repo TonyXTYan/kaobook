@@ -30,22 +30,27 @@ Based on upstream commit `f8e2410` (20 December 2026).
 | XeLaTeX cannot find the Libertinus fonts unless they are installed as system fonts: they are now loaded by file name | `kao.sty` |
 | Liberation Mono is not in TeX Live: Libertinus Mono is used where it is missing | `kao.sty` |
 | `\sidesupercite` and `\sidetextcite` with an empty postnote called commands that do not exist; `\sideparencite*` without a postnote printed the previous citation again | `kaobiblio.sty` |
+| A `\marginnote` or `\sidenote` without an offset inside a kaobox was lost (`Float(s) lost`), and notes after it could end up on the wrong page. The same for every box made with `\newtcolorbox`. | `kao.sty` |
+| Margin notes in lists, boxes and minipages were 6 pt lower than their line, because the marginnote package moves a note by the current `\parskip` | `kao.sty` |
+
+`tests/margin-notes.tex` has the 24 kinds of margin note that these two fixes 
+are about; before them, 17 were lost or not next to their line.
 
 ### Texifier
 
 Texifier typesets live only with its own typesetter, TexpadTeX. In Texifier 
 1.9.33 it reports itself as a LaTeX of April 2017, without `\expanded`, 
-`\pdfsavepos` and `\pdflastxpos`. Tested there on 23 December 2026:
+`\pdfsavepos` and `\pdflastxpos`. Commit `79b4a09` of this branch was tested 
+there on 23 December 2026, with Auto-Sense on:
 
-* The class as it was stopped at `\usepackage{options}` with "Infinite loop 
-  detected in definition".
-* A patched copy, without that package and with `many` in place of `most` 
-  for tcolorbox, compiled: the small example without errors, and the 
-  manual with 46 pages. Every other package that kao.sty loads with 
-  pdfLaTeX works.
-* **This branch has the same changes, written differently, and has not been 
-  tried in Texifier yet.** Whether the page follows while you type has not 
-  been confirmed either; it does when the file changes on disk.
+* The small example and the manual stay on TexpadTeX and compile without 
+  errors. The manual has 47 pages there, and 44 with pdfLaTeX.
+* Margin notes in normal text and in theorems are within 1 pt of where 
+  pdfLaTeX puts them.
+* **Not tested: whether the page follows while you type.** It does when the 
+  file changes on disk.
+
+The fixes for margin notes above are newer than that test.
 
 The `texifier` class option does the following:
 
@@ -65,10 +70,17 @@ or a minipage that is further to the right.
 
 Texifier's Auto-Sense looks through the source and changes the document to 
 MacTeX if it finds something that TexpadTeX does not support, even if it is 
-not used. `most` is one such thing, and there is at least one more. The 
-packages that are not for TexpadTeX are therefore loaded with `\kao@load`, 
-which is the same as `\RequirePackage` under another name. Whether that is 
-enough has not been tried.
+not used. These were found to do it:
+
+* microtype
+* minted
+* unicode-math
+* tcolorbox with the option `most`
+* biblatex without `backend=bibtex` in the same command
+
+So kaobook loads packages that are not for TexpadTeX with `\kao@load`, 
+which is the same as `\RequirePackage` under another name. The same goes for 
+your own document: one of these in its preamble changes it to MacTeX.
 
 Two more changes are for old versions of LaTeX and KOMA-Script in general: 
 `\marginskip` works before LaTeX 2018-12, and the styles of the table of 
@@ -103,7 +115,8 @@ format file, with the same `latexmkrc` rules for both versions.
 
 Every page was drawn at 100 dpi and compared pixel by pixel with 
 upstream, together with the extracted text and the number of links. No 
-page differs:
+page differs, except for page 2 of the manual (the introduction), where two 
+notes in a list are now next to their lines:
 
 * TeX Live 2023, pdfLaTeX: the manual and the minimal book, one-sided 
   and two-sided, the minimal report and the machine learning project

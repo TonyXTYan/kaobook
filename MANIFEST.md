@@ -35,7 +35,10 @@ kaobook/
 |-- kaobiblio.sty	    		- style of the bibliography
 |-- kaotheorems.sty             - colorful styling of theorems
 |-- kaorefs.sty                 - commands for referencing
-`-- latexmkrc                   - settings for latexmk
+|-- latexmkrc                   - settings for latexmk
+`-- tests/
+    |-- margin-notes.tex        - every kind of margin note
+    `-- margin-notes.py         - checks that they are next to their lines
 ```
 
 ---

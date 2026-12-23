@@ -1,0 +1,68 @@
+% Margin notes in normal text, lists, boxes, theorems and minipages, with and
+% without an offset. Every note must be there and next to its line.
+% In the main directory of the repository, run this and then margin-notes.py:
+%     pdflatex -output-directory tests tests/margin-notes.tex   (three times)
+% The words are in pairs: the note Nabc belongs to the line with Aabc.
+\documentclass[fontsize=10pt, twoside=false]{kaobook}
+\usepackage[english]{babel}
+\usepackage[framed=true]{kaotheorems}
+\usepackage{kaorefs}
+\newtcolorbox{mybox}{colback=yellow!20}
+
+\begin{document}
+\mainmatter
+\setchapterstyle{plain}
+\chapter{Margin notes}
+Aouter\marginnote{Nouter} text.\vspace{2cm}
+
+Aouterz\marginnote[0pt]{Nouterz} text.\vspace{2cm}
+
+\begin{itemize}\item Aitemz\marginnote[0pt]{Nitemz} text\end{itemize}\vspace{2cm}
+
+\begin{kaobox}[title=T]Akao\marginnote{Nkao} text.\end{kaobox}\vspace{2cm}
+
+\begin{kaobox}[title=T]Akaoz\marginnote[0pt]{Nkaoz} text.\end{kaobox}\vspace{2cm}
+
+\begin{kaocounter}Acounter\marginnote{Ncounter} text.\end{kaocounter}\vspace{2cm}
+
+\begin{tcolorbox}Atcb\marginnote{Ntcb} text.\end{tcolorbox}\vspace{2cm}
+
+\begin{tcolorbox}Atcbz\marginnote[0pt]{Ntcbz} text.\end{tcolorbox}
+\clearpage
+\begin{mybox}Amybox\marginnote{Nmybox} text.\end{mybox}\vspace{2cm}
+
+\begin{theorem}Athm\marginnote{Nthm} text.\end{theorem}\vspace{2cm}
+
+\begin{theorem}Athmz\marginnote[0pt]{Nthmz} text.\end{theorem}\vspace{2cm}
+
+\noindent\begin{minipage}{.6\textwidth}Amini\marginnote{Nmini} text.\end{minipage}\vspace{2cm}
+
+\noindent\begin{minipage}{.6\textwidth}First line\\ Aminib\marginnote{Nminib} text.\\Third line\end{minipage}\vspace{2cm}
+
+\begin{kaobox}First paragraph.
+
+Akaob\marginnote{Nkaob} text.\end{kaobox}\vspace{2cm}
+
+\noindent\begin{minipage}[t]{.6\textwidth}Aminit\marginnote{Nminit} text.\par Second paragraph.\end{minipage}\vspace{2cm}
+
+\noindent\begin{minipage}{.6\textwidth}First paragraph.
+
+Aminip\marginnote{Nminip} text.\end{minipage}\vspace{2cm}
+
+\begin{center}\begin{minipage}{.6\textwidth}Aminic\sidenote{Nminic} text.\end{minipage}\end{center}\vspace{2cm}
+
+\begin{enumerate}\item Aenum\sidenote[][0pt]{Nenum} text\end{enumerate}\vspace{2cm}
+
+\noindent\begin{minipage}{.6\textwidth}\marginnote{Nvmini}Avmini text.\end{minipage}\vspace{2cm}
+
+\begin{kaobox}\marginnote{Nvkao}Avkao text.\end{kaobox}\vspace{2cm}
+
+Text\hfill\begin{minipage}{.3\textwidth}First line.\\Amida\marginnote{Nmida} two\\three\end{minipage}\vspace{2cm}
+
+\fbox{\begin{minipage}{.6\textwidth}Afbox\marginnote{Nfbox} text.\end{minipage}}\vspace{2cm}
+
+\parbox{.6\textwidth}{Aparb\marginnote[0pt]{Nparb} text.}\vspace{2cm}
+
+
+Alast\marginnote{Nlast} text.
+\end{document}

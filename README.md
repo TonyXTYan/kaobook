@@ -2,7 +2,7 @@
 
 > This branch is a modified version of 
 > [fmarotta/kaobook](https://github.com/fmarotta/kaobook): it compiles 
-> faster and has an experimental mode for Texifier. [FORK.md](FORK.md) lists the 
+> faster and has a mode for Texifier's live typesetter. [FORK.md](FORK.md) lists the 
 > changes. Please report problems with it here and not to the original 
 > project.
 
@@ -185,15 +185,19 @@ option for it:
 \documentclass[texifier]{kaobook}
 ```
 The option leaves out or replaces what the built-in typesetter does not 
-support (see [FORK.md](FORK.md#texifier)), so line breaks can differ from a 
-normal run. Check in the typesetting settings of the document that the 
-built-in typesetter is selected and the bibliography is made with BibTeX: 
-Auto-Sense may have changed it to MacTeX. If it has, turn it off for that 
-document.
+support (see [FORK.md](FORK.md#texifier)), so line and page breaks can 
+differ from a normal run. It works with Auto-Sense on. If Texifier changes 
+your document to MacTeX, something in your preamble is the reason: FORK.md 
+lists what does that.
 
-**This is experimental.** A copy with the same changes compiled in Texifier 
-1.9.33, but this version has not been tried there yet. The files in 
-[examples/texifier](examples/texifier) test it.
+It was tested in Texifier 1.9.33 with the files in 
+[examples/texifier](examples/texifier) and the manual. Known limits:
+
+* The line from a `\todo` note to its place in the text can be missing.
+* A `\marginnote` with an offset is in the wrong place inside a formula or 
+  an indented minipage.
+* The last line of `\margintoc` can touch the first note of the chapter. This 
+  is so with every engine, and in the original class.
 
 ## Updating kaobook
 

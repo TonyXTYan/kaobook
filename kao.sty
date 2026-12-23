@@ -526,7 +526,18 @@
 % Justify and format margin notes
 \renewcommand*{\raggedleftmarginnote}{} % Suppress left margin
 \renewcommand*{\raggedrightmarginnote}{} % Suppress right margin
-\renewcommand*{\marginfont}{\@margin@par} % Format marginnotes according to \@marginpar (see above)
+% Format marginnotes according to \@marginpar (see above). The marginnote package
+% moves a note up by the current \parskip, which is zero in lists, boxes and
+% minipages: the notes there would be lower than in normal text. So always use the
+% \parskip of the document. (Not between paragraphs, where the next line moves
+% with \parskip too, see \marginnote below.)
+\newlength{\kao@noteparskip}
+\AtBeginDocument{\setlength{\kao@noteparskip}{\parskip}}
+\renewcommand*{\marginfont}{%
+	\kern\kao@noteshift%
+	\@margin@par%
+}
+\newcommand*{\kao@noteshift}{\dimexpr\parskip-\kao@noteparskip\relax}
 \renewcommand{\marginnotevadjust}{0.8\vscale} % Bring all marginnotes downwards a bit
 %\marginposadjustment=1\vscale % Bring downwards also the marginpars
 %\marginheightadjustment=10cm % Adjust the height of the margins for each page
@@ -542,8 +553,7 @@
 }
 
 % Command to detect whether we are inside a tcolorbox environment
-\newif\ifinfloat % First, set this flag whenever we are in a tcolorbox environment...
-\AtBeginEnvironment{tcolorbox}{\infloattrue\renewcommand{\marginnotevadjust}{-1.4\vscale}}
+\newif\ifinfloat % First, set this flag whenever we are in a tcolorbox environment (see also the definition of kaobox)...
 \AtBeginEnvironment{minipage}{\infloattrue}
 
 \def\IfInFloatingEnvir{% ...Then, detect the flag
@@ -561,6 +571,16 @@
 % Usage: \marginnote[<offset>]{Text of the note.}
 \let\oldmarginnote\marginnote%
 \RenewDocumentCommand\marginnote{ o m }{%
+	\ifvmode%
+		\begingroup%
+		\let\kao@noteshift\z@%
+		\kao@marginnote{#1}{#2}%
+		\endgroup%
+	\else%
+		\kao@marginnote{#1}{#2}%
+	\fi%
+}
+\newcommand\kao@marginnote[2]{%
 	\IfNoValueOrEmptyTF{#1}{%
 		\IfInFloatingEnvir{%
 			\oldmarginnote{#2}%
@@ -797,7 +817,7 @@
 	\@margin@par #1#2#3%
 	\end{minipage}%
 	\end{lrbox}%
-	\marginnote[0.2cm]{\usebox\mycap}%
+	{\let\kao@noteshift\z@\marginnote[0.2cm]{\usebox\mycap}}% The 0.2cm is for a \parskip of zero
 }
 % Set the global caption style
 \captionsetup{
@@ -1461,6 +1481,11 @@
 \else
 	\kao@load[most]{tcolorbox}
 \fi
+
+% Set the flag for \IfInFloatingEnvir in every tcolorbox. A hook on the tcolorbox
+% environment would miss kaobox and all others made with \newtcolorbox, and
+% \marginnote would use \marginpar, which is lost inside a box.
+\tcbset{every box/.append style={code={\infloattrue}}}
 
 % Define a new environment using the style created above
 \newtcolorbox{kaobox}[1][]{
