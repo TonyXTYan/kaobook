@@ -1,10 +1,16 @@
 # kaobook
 
-> This branch is a modified version of 
+> This is a modified copy of version 1 of 
 > [fmarotta/kaobook](https://github.com/fmarotta/kaobook): it compiles 
-> faster and has a mode for Texifier's live typesetter. [FORK.md](FORK.md) lists the 
-> changes. Please report problems with it here and not to the original 
-> project.
+> faster and has a mode for Texifier's live typesetter. 
+> [FORK.md](FORK.md) lists the changes. Please report problems with it here 
+> and not to the original project.
+>
+> **Use the `main` branch.** `master` is an unchanged copy of the original. 
+> The author of the original is rewriting kaobook as version 2, which breaks 
+> existing books, on its [`ctan` 
+> branch](https://github.com/fmarotta/kaobook/tree/ctan). This version is 
+> not based on that.
 
 ## Acknowledgements
 

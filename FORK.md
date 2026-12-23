@@ -1,13 +1,20 @@
 # Changes in this fork
 
 This is a modified version of the kaobook class by Federico Marotta. The 
-original is at <https://github.com/fmarotta/kaobook>; the `master` 
-branch of this repository is an unchanged copy of it. This version is 
+original is at <https://github.com/fmarotta/kaobook>. This version is 
 distributed under the same licence (LPPL 1.3 or later, see 
 [MANIFEST.md](MANIFEST.md)). The author of the original does not support 
 it, so please report problems here.
 
-Based on upstream commit `f8e2410` (20 December 2026).
+* The `main` branch is this version, and the one to use.
+* The `master` branch is an unchanged copy of the original, at commit 
+  `f8e2410` (20 December 2026), on which this version is based. It is not 
+  updated on a schedule.
+
+This is version 1 of kaobook. The author of the original is rewriting it as 
+version 2, which breaks existing books, on the [`ctan` 
+branch](https://github.com/fmarotta/kaobook/tree/ctan) of the original. 
+Nothing of version 2 is in here.
 
 ## What changed and why
 
@@ -40,7 +47,7 @@ are about; before them, 17 were lost or not next to their line.
 
 Texifier typesets live only with its own typesetter, TexpadTeX. In Texifier 
 1.9.33 it reports itself as a LaTeX of April 2017, without `\expanded`, 
-`\pdfsavepos` and `\pdflastxpos`. Commit `79b4a09` of this branch was tested 
+`\pdfsavepos` and `\pdflastxpos`. Commit `79b4a09` was tested 
 there on 23 December 2026, with Auto-Sense on:
 
 * The small example and the manual stay on TexpadTeX and compile without 
