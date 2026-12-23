@@ -1,204 +1,91 @@
-# kaobook
+# kaobook for Texifier
 
-> This is a modified copy of version 1 of 
-> [fmarotta/kaobook](https://github.com/fmarotta/kaobook): it compiles 
-> faster and has a mode for Texifier's live typesetter. 
-> [FORK.md](FORK.md) lists the changes. Please report problems with it here 
-> and not to the original project.
->
-> **Use the `main` branch.** `master` is an unchanged copy of the original. 
-> The author of the original is rewriting kaobook as version 2, which breaks 
-> existing books, on its [`ctan` 
-> branch](https://github.com/fmarotta/kaobook/tree/ctan). This version is 
-> not based on that.
+A version of the [kaobook](https://github.com/fmarotta/kaobook) LaTeX class 
+that typesets live in [Texifier](https://www.texifier.com), with faster 
+builds and fixes for TeX Live 2026.
 
-## Acknowledgements
+kaobook is for books and reports with a wide margin, which holds notes, 
+citations, captions, small figures and a table of contents for each chapter. 
+This repository is based on version 1 of Federico Marotta's class and is 
+developed separately from it. The [manual](example_and_documentation.pdf) 
+is the original one and applies here too.
 
-This class is based on the work of [Ken Arroyo
-Ohori](https://3d.bk.tudelft.nl/ken/en/) for his doctoral thesis.
-The main ideas behind the layout can be found in this [blog
-post](https://3d.bk.tudelft.nl/ken/en/2016/04/17/a-1.5-column-layout-in-latex.html).
-The [Tufte-LaTeX class](https://github.com/Tufte-LaTeX/tufte-latex) has also been a
-source of ideas about the layout.
+Support for [TeXCast](https://github.com/TonyXTYan/TeXCast), which turns 
+LaTeX source into animations, slides and web pages, is planned. It is not 
+here yet.
 
-My gratitude goes also to [Vel](https://www.vel.nz/), for his patience 
-and his invaluable suggestions about the design, and to all the people 
-who have contributed either on 
-[GitHub](https://github.com/fmarotta/kaobook/graphs/contributors) or by 
-sending e-mails.
+## Getting started
 
-## Description
+Use the `main` branch. (`master` is an unchanged copy of the original.)
 
-The salient features of the class are as follows.
+**Copy the files.** Put `kaobook.cls`, `kaohandt.cls`, the `.sty` files and 
+`latexmkrc` next to your main `.tex` file. To update, copy them again.
 
-* Wide margin to house captions, small figures or tables, and textual 
-  notes.
-
-* Mini table of contents in the margin at the start of each chapter.
-
-* Easily-customisable chapter headings.
-
-* Flexible citations with references both in the margin and in the 
-  bibliography at the end.
-
-* Powered by KOMA-Script.
-
-* Many commands have been redefined to ease the life of the user.
-
-A better description can be found at [LaTeX 
-Templates](http://www.latextemplates.com/template/kaobook). If you think 
-that a PDF is worth a thousand words, have a look at [this](example_and_documentation.pdf).
-
-## Showcase
-
-In the [examples](examples) directory you can find some sample 
-documents, but here are some more books or reports created with the 
-kaobook class. If you want to add a link to your work, please send me an 
-email or open a pull request!
-
-* [Growing Open Source Projects with a Stable Foundation (short book)](https://www.cyrius.com/foss-foundations/growing-open-source-projects.pdf)
-* [Cours De Physique - Mécanique Classique (textbook)](https://femto-physique.fr/mecanique/pdf/book_meca.pdf)
-* [Introduction to Causal Inference (textbook)](https://www.bradyneal.com/Introduction_to_Causal_Inference-Dec17_2020-Neal.pdf)
-* [Formalisation and Meta-Theory of Type Theory (PhD thesis)](https://github.com/TheoWinterhalter/phd-thesis/releases/latest)
-* [Computational modelling of terrains (textbook)](https://github.com/tudelft3d/terrainbook/releases/latest)
-* [Meta-analysis of Type Theories with an Application to the Design of Formal Proofs (PhD thesis)](https://anjapetkovic.com/img/doctoralThesis.pdf)
-* [Deep Inference for Graphical Theorem Proving (PhD thesis)](https://github.com/Champitoad/thesis/releases/tag/v1.0.0)
-* [Psychedelic therapy in practice. Case studies of self-treatment, individual therapy, and group therapy (academic book)](https://www.researchgate.net/publication/389998402)
-* [Ayahuasca revisited: Case studies & observations (academic book)](https://www.researchgate.net/publication/389998045)
-* [From Underactuation to Quasi-Full Actuation: A Unifying Control Framework for Rigid and Elastic Joint Robots (PhD thesis)](https://mediatum.ub.tum.de/1662418)
-
-## Getting Started
-
-If you are not familiar with LaTeX, I recommend starting with [this 
-tutorial](https://www.overleaf.com/learn/latex/Learn_LaTeX_in_30_minutes), 
-which will give you a basic understanding of the language. As you will 
-read in the tutorial, all LaTeX documents, including books, start by 
-defining the so-called *class* of the document, for example 'article', 
-or 'book'. Thus, the first line of a LaTeX document will be something 
-like
+**Or add the repository as a submodule** of your own:
 ```
-\documentclass{book}
+git submodule add -b main https://github.com/TonyXTYan/kaobook
+```
+and tell latexmk where it is, in a file `.latexmkrc` next to your main 
+`.tex` file:
+```perl
+ensure_path('TEXINPUTS', './kaobook');
+do './kaobook/latexmkrc';
+```
+To update:
+```
+git submodule update --remote kaobook
 ```
 
-Each class provides a unique style and set of commands that can be used 
-throughout the document. `kaobook` is just another class. The following 
-paragraphs will outline how to use it.
-
-### On Overleaf
-
-Browse to the [latextemplates.com page for
-kaobook](https://www.latextemplates.com/template/kaobook) and start 
-editing the `main.tex` file to fill it with your own contents.
-
-### On your computer
-
-Download the latest release from GitHub. At the root of the repository, 
-create a new `.tex` file and make sure that the first line reads 
-`\documentclass{kaobook}` (for books) or `\documentclass{kaohandt}` (for 
-reports). Then, fill the file with your LaTeX contents.
-
-Important: when we say `\documentclass{kaobook}`, LaTeX needs to know 
-where the `kaobook` file is. This means that the `.tex` file should be 
-in the same folder as the `kaobook.cls` file, *i.e.* at the root of the 
-repository. (There are exceptions to this rule. For instance, the 
-kaobook files can be placed in a folder that is automatically searched 
-by LaTeX. This, way, the `.tex` file with your contents can be placed 
-anywhere; check out the [instructions](instructions) directory for 
-hints.)
-
-If you don't want to start from scratch, go to the `examples` directory, 
-and find a template that you like; then, copy the corresponding 
-`main.tex` at the root of the repository, and start editing it, filling 
-it with your contents.
-
-### Other
-
-Check out the [instructions](instructions) directory for additional 
-guidance. There, you can read about setting up your own sharelatex 
-server or integrating kaobook with your local LaTeX installation.
-
----
-
-The class is documented and exemplified in the 
-[example\_and\_documentation.pdf](example_and_documentation.pdf) file. 
-The easiest way to start using the class is to open one of the examples 
-and start editing them.
-
-## Compiling the examples
-
-In the `examples` directory of this repository you can find several
-documents exemplifying the kaobook class. For the sake of simplicity
-I shall list the commands to compile only the documentation, but the
-compilation of the other examples would proceed in the same way. Also,
-you can replace pdflatex with your favorite engine, like *e.g.* xelatex.
-
-### From the command line (Unix-like operating systems)
-
-`cd` into the root of the repository, and run
-```
-pdflatex -output-directory examples/documentation main.tex
-biber -output-directory examples/documentation main
-pdflatex -output-directory examples/documentation main.tex
-pdflatex -output-directory examples/documentation main.tex
-pdflatex -output-directory examples/documentation main.tex
-```
-
-To compile the glossary and nomenclature as well, `cd` into the 
-`examples/documentation` directory and run
-```
-makeindex main.nlo -s nomencl.ist -o main.nls
-makeglossaries main
-```
-Then, `cd` back into the root of the repository and re-run pdflatex.
-
-NOTE: sometimes LaTeX needs more than one run to get the correct
-position of each element; this is true in particular for the positioning
-of floating elements like figures, tables, and margin notes.
-Occasionally, LaTeX can need up to four re-runs, so If the alignment of
-margin elements looks odd, or if they bleed into ther main text, try
-running pdflatex one more time.
-
-### Faster runs with latexmk
-
-Copy the [latexmkrc](latexmkrc) file next to your main `.tex` file and 
-run `latexmk -pdf main.tex`. It also runs the programs for the glossary 
-and the nomenclature.
-
-If the main file has a line with `\endofdump`, `latexmkrc` stores 
-everything above that line in a format file, so that pdfLaTeX does not 
-load all the packages again in every run. Put it after the 
-`\usepackage` commands and before `\makeindex`, `\makeglossaries` and 
-`\makenomenclature`:
-```
+A first document looks like this. It cites the entry `knuth1984` from your 
+`main.bib`. The class for reports is `kaohandt`.
+```latex
+\documentclass{kaobook}
+\usepackage[english]{babel}
+\usepackage{kaobiblio}
+\addbibresource{main.bib}
+\usepackage{kaotheorems}
 \usepackage{kaorefs}
 
 \endofdump
 
-\makeindex[columns=3, title=Alphabetical Index, intoc]
+\begin{document}
+\mainmatter
+\setchapterstyle{kao}
+\setchapterpreamble[u]{\margintoc}
+\chapter{First chapter}
+\section{First section}
+Some text\sidenote{A note in the margin.} and a citation.\sidecite{knuth1984}
+
+\backmatter
+\printbibliography
+\end{document}
 ```
-The PDF is the same with and without it. XeLaTeX and LuaLaTeX cannot 
-store their fonts in a format, so they ignore the line.
 
-### In Texifier
+There are longer ones in [examples](examples), and other ways to install the 
+class in [instructions](instructions).
 
-With an installed TeX distribution (MacTeX), choose pdfLaTeX, XeLaTeX or 
-LuaLaTeX in Texifier's typesetting settings; no option is needed. Texifier 
-does not typeset live with these.
+## Live typesetting in Texifier
 
-Texifier's built-in typesetter (TexpadTeX) does. Add the `texifier` class 
-option for it:
-```
+Add the `texifier` option, and keep the class files next to your main file:
+```latex
 \documentclass[texifier]{kaobook}
 ```
-The option leaves out or replaces what the built-in typesetter does not 
-support (see [FORK.md](FORK.md#texifier)), so line and page breaks can 
-differ from a normal run. It works with Auto-Sense on. If Texifier changes 
-your document to MacTeX, something in your preamble is the reason: FORK.md 
-lists what does that.
+The page then follows while you type, with Texifier's own typesetter, 
+TexpadTeX. This was tested in Texifier 1.9.33, with Auto-Sense on.
 
-It was tested in Texifier 1.9.33 with the files in 
-[examples/texifier](examples/texifier) and the manual, and the page follows 
-while you type. Known limits:
+The option leaves out what TexpadTeX does not support:
+
+* microtype, so line and page breaks can differ from a normal run
+* biber: the bibliography is made with BibTeX
+* xindy: the glossary is sorted with makeindex
+* a few rarely used parts of tcolorbox (`external`, `magazine`, `poster` and 
+  `vignette`)
+
+If Texifier changes your document to MacTeX, something in your preamble is 
+the reason. [FORK.md](FORK.md#texifier) lists what does that. The document 
+still compiles then if MacTeX is installed, but not live.
+
+Known limits:
 
 * The line from a `\todo` note to its place in the text can be missing.
 * A `\marginnote` with an offset is in the wrong place inside a formula or 
@@ -206,101 +93,78 @@ while you type. Known limits:
 * The last line of `\margintoc` can touch the first note of the chapter. This 
   is so with every engine, and in the original class.
 
-## Updating kaobook
+## Fast builds with latexmk
 
-To update kaobook you should download the whole repository (or one of
-the releases) again, and replace all of your old files with the newer
-ones, *except* for the main.tex and the files that you have created,
-like the chapters of the book. The crucial files that pertain to kaobook
-and that you should always update are:
+```
+latexmk -pdf main.tex
+```
+Use `-pdflua` for LuaLaTeX and `-pdfxe` for XeLaTeX. The `latexmkrc` of this 
+repository also makes the glossary and the nomenclature.
 
-1. `kaobook.cls`;
-2. `kaohandt.cls`;
-3. `kao.sty`;
-3. `kaobiblio.sty` (optional);
-4. `kaorefs.sty` (optional);
-5. `kaotheorems.sty` (optional);
+With pdfLaTeX, everything above the line `\endofdump` is stored, so that the 
+packages are not loaded again in every run. In the manual, a run after 
+changing one word takes 3 s and not 6. The PDF is the same with and without 
+the line. Put it after the `\usepackage` commands and before `\makeindex`, 
+`\makeglossaries` and `\makenomenclature`.
 
-These files should be in the same folder as your `main.tex`. Even if a
-file has not been modified, I would still suggest to replace everything
-because it is easier.
+To compile the manual without copying any files:
+```
+cd examples/documentation
+TEXINPUTS=../..: latexmk -r ../../latexmkrc -pdf main.tex
+```
 
-In practice, I would do as follows. I would have a directory, called for 
-example 'my\_book', with all the files necessary for the book: 
-`kaobook.cls`, `kaohand.cls`, the `*.sty` files, and the `main.tex`. I 
-like to have a separate file for each chapter, so I would also have a 
-directory called `chapters`, with all the `.tex` files with the actual 
-chapters. Then, when I want to update kaobook, I would download the 
-GitHub repository (or one of the releases) into a directory called 
-'kaobook', and finally copy the `kaobook.cls`, `kaohandt.cls`, and the 
-whole `styles` directory from 'kaobook' to 'my\_book'. Once the update 
-is completed, the whole 'my\_book' directory can be uploaded on Overleaf 
-or on a personal ShareLaTeX server.
+## Differences from the original
 
-Alternatively, advanced users can download the repository in their local 
-texmf tree; see the [instructions](instructions) directory for hints.
+* The `texifier` option
+* Faster runs, most of all with pdfLaTeX
+* It compiles with TeX Live 2026, where the original stops or gives errors
+* XeLaTeX finds the Libertinus fonts of TeX Live
+* Margin notes are not lost in boxes, and are next to their line in lists, 
+  boxes and minipages
+* A few `\sidecite` variants that did not work
 
-## Repository Schema
+Otherwise the pages are the same as with the original. 
+[FORK.md](FORK.md) has the details, the measurements and what was compared.
 
-There are two main class files: `kaobook.cls`, used for books, and 
-`kaohandt.cls`, used for reports or handouts; both heavily rely on 
-`kao.sty`, which contains the bulk of the definitions that are common to 
-both classes. In the future there may be another class for theses.
+## Problems and contributions
 
-Some examples and templates are listed in the `examples` directory. The 
-book that documents the class is an example itself, and the pdf has been 
-copied to the root of the repository so that it will be found more 
-easily.
+Problems with this version belong here and not with the original project, 
+whose author does not support it. Pull requests go to the `main` branch.
 
-The `*.sty` files contain additional packages that are used by the 
-class, but in principle they are independent of it (even though in 
-practice it is still not so).
+## The original kaobook
 
-If you want to do something more peculiar, the `instructions` directory 
-may contain what you need.
+kaobook is the work of [Federico Marotta](https://github.com/fmarotta), and 
+nearly all of the code here is still from that project. The original is at 
+[fmarotta/kaobook](https://github.com/fmarotta/kaobook), with a 
+[showcase](https://github.com/fmarotta/kaobook#showcase) of books made with 
+it. Version 2, a rewrite that breaks existing books, is being written there 
+on the [`ctan` branch](https://github.com/fmarotta/kaobook/tree/ctan). 
+Nothing of version 2 is in here.
 
-## Contributing
+Its acknowledgements:
 
-Do you like the design, but you found a bug? Is there something you 
-would have done differently? Any contribution is welcome! Moreover, even 
-if you'd rather not tamper with the code it is *not* forbidden to send 
-me the documents you compiled using the kaobook class.
+> This class is based on the work of [Ken Arroyo 
+> Ohori](https://3d.bk.tudelft.nl/ken/en/) for his doctoral thesis. The main 
+> ideas behind the layout can be found in this [blog 
+> post](https://3d.bk.tudelft.nl/ken/en/2016/04/17/a-1.5-column-layout-in-latex.html). 
+> The [Tufte-LaTeX class](https://github.com/Tufte-LaTeX/tufte-latex) has 
+> also been a source of ideas about the layout.
+>
+> My gratitude goes also to [Vel](https://www.vel.nz/), for his patience and 
+> his invaluable suggestions about the design, and to all the people who have 
+> contributed either on 
+> [GitHub](https://github.com/fmarotta/kaobook/graphs/contributors) or by 
+> sending e-mails.
 
-Since the content of this repository is published at [LaTeX 
-Templates](http://www.latextemplates.com/), if you wish to contribute by 
-changing the code you must follow the style guidelines of the site: 
-extensive commenting and clear separation of the code into nicely 
-formatted blocks.
-
-## Supporting
-
-I am always happy to help as much as I can, and I am glad if someone
-uses the `kaobook` class for their works, so there is no real need to do
-anything: the kaobook can be used just like any other LaTeX package (no 
-need to add copyright statements). However, if you want to acknowledge 
-kaobook, adding somewhere a sentence like 'This book was typeset with the
-kaobook class' would suffice.
-
-Coffee keeps me awake and helps me writing a better LaTeX template. As 
-another way to contribute, you can buy me a coffee through PayPal: 
-https://paypal.me/marofede.
+The original is also published at [LaTeX 
+Templates](https://www.latextemplates.com/template/kaobook). Its author 
+accepts [donations](https://paypal.me/marofede).
 
 ## License
 
-This repository contains two independent works. On the one hand, the 
-kaobook class, consisting of `kaobook.cls`, `kaohandt.cls`, and 
-`kao.def` files plus all of the files listed in the `styles` directory; 
-on the other hand, the templates and the examples in the `examples` 
-directory.
-
-The first work is licensed under the [LaTeX Project Public
-License](https://www.latex-project.org/lppl/), so if you want to modify
-and/or distribute the `*.cls` and `*.sty` files pertaining to this work
-you have to complain with the terms of the license. However, if you just
-want to use the class to compile your documents you need not worry about
-the license.
-
-The second work is released into the public domain with a Creative 
-Commons Zero License.
-
-Read [MANIFEST.md](MANIFEST.md) for the details.
+The class (the `.cls` and `.sty` files) is under the [LaTeX Project Public 
+License](https://www.latex-project.org/lppl/), version 1.3 or later. This is 
+a modified version, and every changed file says so. The examples are in the 
+public domain (CC0). [MANIFEST.md](MANIFEST.md) lists which file belongs to 
+which. You do not need to do anything about the license to write a book with 
+the class.

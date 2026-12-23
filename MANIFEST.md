@@ -21,7 +21,9 @@ The Current Maintainer of this work is Federico Marotta.
 
 This is a Derived Work: some of the files below have been modified, and 
 latexmkrc has been added. FORK.md lists the changes. The original is at 
-https://github.com/fmarotta/kaobook.
+https://github.com/fmarotta/kaobook. The maintenance status and the 
+maintainer above are those of the original, whose maintainer does not 
+support this Derived Work.
 
 This work consists of all files listed below.
 

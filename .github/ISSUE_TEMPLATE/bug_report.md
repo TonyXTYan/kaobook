@@ -7,8 +7,8 @@ about: Create a report to help us improve
 ### Prerequisites
 
 Before reporting a bug please make sure
-* that you are using the latest version of kaobook,
-* and that your issue isn't already filed: https://github.com/fmarotta/kaobook/issues.
+* that you are using the latest version of the main branch,
+* and that your issue isn't already filed in this repository.
 -->
 
 ### Description
